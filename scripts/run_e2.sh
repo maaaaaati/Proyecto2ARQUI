@@ -61,6 +61,12 @@ done
 wait_all
 
 python3 "$REPO/scripts/parse_stats.py" "$OUT" -o "$OUT/e2.csv"
+python3 "$REPO/scripts/plot.py" "$OUT/e2.csv" --x width --y ipc --hue rob \
+    --kind line --where roi_ok=1 --xlabel "Ancho superescalar" --ylabel IPC \
+    --title "E2 · IPC vs. ancho y ROB (N = $N)" -o "$OUT/e2_ipc.png"
+python3 "$REPO/scripts/plot.py" "$OUT/e2.csv" --x width --y cycles --hue rob \
+    --kind bar --where roi_ok=1 --xlabel "Ancho superescalar" --ylabel "Ciclos de la ROI" \
+    --title "E2 · Ciclos vs. ancho y ROB (N = $N)" -o "$OUT/e2_cycles.png"
 
 echo "======================================"
 echo " E2 FINALIZADO"

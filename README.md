@@ -85,50 +85,42 @@ Los ejecutables de gem5 incorporan instrumentación de regiones de interés (*Re
 ```text
 Proyecto2ARQUI/
 │
+├── Makefile               make / make test / make clean
 ├── src/
-│   ├── gemm_scalar.c
-│   ├── gemm_sve.c
-│   ├── gemm_omp.c
-│   └── false_sharing.c
+│   ├── hola.c             prueba "hola mundo" en modo SE
+│   ├── gemm_scalar.c      GEMM escalar (E1, E2, E3)
+│   ├── gemm_sve.c         GEMM con intrínsecos SVE (E3)
+│   ├── gemm_omp.c         GEMM paralelo con pthreads (E4); con -DUSE_SVE → gemm_omp_sve (E6)
+│   └── false_sharing.c    (PENDIENTE · E5)
 │
-├── configs/
-│   └── Configuraciones de simulación gem5
+├── configs/               (vacía: se usa se.py de gem5 con --param)
 │
 ├── scripts/
-│   ├── build_gem5.sh
-│   ├── common.sh
-│   ├── run_e1.sh
-│   ├── run_e2.sh
-│   ├── run_e3.sh
-│   ├── run_e4.sh
-│   ├── run_e5.sh
-│   ├── run_e6.sh
-│   ├── parse_stats.py
-│   ├── plot.py
-│   ├── amdahl.py
-│   ├── e3_speedup.py
-│   └── e6_cost.py
+│   ├── build_gem5.sh      compila build/ARM_MESI y build/ARM_MOESI
+│   ├── common.sh          run_sim, paralelismo (JOBS) y FORCE
+│   ├── run_e1.sh … run_e4.sh, run_e6.sh
+│   ├── run_e5.sh          (PENDIENTE · E5)
+│   ├── parse_stats.py     stats.txt → CSV (solo la ROI)
+│   ├── plot.py            CSV → gráficos
+│   ├── amdahl.py          speedup, eficiencia, Karp-Flatt y Amdahl (E4)
+│   ├── e3_speedup.py      speedup y reducción de instrucciones (E3)
+│   └── e6_cost.py         costo, tiempo y GFLOP/s por costo (E6)
 │
 ├── results/
-│   ├── e1/
-│   ├── e2/
-│   ├── e3/
-│   ├── e4/
-│   ├── e5/
-│   └── e6/
+│   ├── e1/ e2/ e3/ e4/ e6/    una carpeta por corrida + CSV + gráficos
+│   ├── e4_full/               E4 con la ROI sobre el programa completo
+│   ├── e6_n256/               sensibilidad de E6 con N = 256
+│   └── e5/                    (PENDIENTE)
 │
-├── Informe/
-│   ├── informe.tex
-│   └── informe.pdf
-│
+├── Informe/               informe.tex, informe.pdf, fig/, referencias.bib
 ├── report/
-│   └── Evidencias del proyecto
-│
-└── minutas/
-    └── Minutas de reuniones
+│   ├── evidencias/            capturas de pantalla
+│   └── aprendizaje_continuo/  AC1–AC4 de cada integrante
+├── minutas/               una minuta por reunión
+└── tablero.md             tareas por semana e integrante
 ```
 
-Cada carpeta de resultados contiene las estadísticas y los archivos de salida correspondientes a las simulaciones ejecutadas.
+Cada carpeta de corrida contiene `stats.txt`, `cmd.txt` (comando exacto de gem5), `run.meta` y, cuando aplica, `sim.log`.
 
 ---
 
@@ -220,11 +212,11 @@ bash scripts/run_e2.sh
 
 ```text
 results/e2/e2.csv
-results/e2/e2_analysis.csv
-results/e2/e2_counters_verified.csv
 results/e2/e2_ipc.png
 results/e2/e2_cycles.png
 ```
+
+`results/e2/e2_analysis.csv` y `results/e2/e2_counters_verified.csv` son tablas derivadas de `e2.csv` que se usaron en el análisis del informe; el script no las regenera.
 
 Los resultados permiten estudiar la relación entre el ancho del procesador, la capacidad de las estructuras internas y el rendimiento obtenido.
 
@@ -315,13 +307,15 @@ Las variantes disponibles son:
 - MESI: `MESI_Two_Level`.
 - MOESI: `MOESI_CMP_directory`.
 
-El experimento permite analizar el impacto del protocolo de coherencia y del tráfico asociado sobre el comportamiento de memoria.
+El experimento compara ambos protocolos con el microbenchmark `false_sharing` (contadores con y sin relleno a 64 bytes) y con GEMM paralelo, de 2 a 8 núcleos. Mide invalidaciones, mensajes y latencia de fallo.
 
-Los detalles específicos de ejecución y los resultados deben consultarse en el script correspondiente:
-
-```bash
-bash scripts/run_e5.sh
-```
+> **Estado: pendiente (líder: Integrante 4).** Todavía no existen en el repositorio `src/false_sharing.c`, `scripts/run_e5.sh` ni `results/e5/`. Cuando se agreguen, se ejecutará con:
+>
+> ```bash
+> bash scripts/run_e5.sh
+> ```
+>
+> y esta sección se debe actualizar con los archivos de salida.
 
 ### E6. Exploración del espacio de diseño
 
@@ -334,7 +328,7 @@ Se comparan configuraciones que combinan:
 
 El objetivo es estudiar el compromiso entre rendimiento y costo arquitectónico.
 
-**Ejecución:**
+**Ejecución** (sin argumentos corre las 10 configuraciones del informe):
 
 ```bash
 bash scripts/run_e6.sh
@@ -346,6 +340,12 @@ bash scripts/run_e6.sh
 results/e6/e6.csv
 results/e6/e6_time.png
 results/e6/e6_perf_cost.png
+```
+
+**Sensibilidad con N = 256:**
+
+```bash
+N=256 OUT=results/e6_n256 CONFIGS="8:2:128 16:2:128 2:4:1024" bash scripts/run_e6.sh
 ```
 
 Las configuraciones se especifican mediante:
@@ -373,16 +373,20 @@ Las corridas se acumulan en `results/e6/`, permitiendo incorporar nuevas configu
 
 ## 4. Reproducción de resultados
 
-Los experimentos utilizan scripts que automatizan la ejecución de gem5 y el procesamiento de resultados.
+Un comando por experimento regenera las corridas, el CSV y los gráficos. Todos se ejecutan desde la raíz del repositorio, después de compilar gem5 (`scripts/build_gem5.sh`) y los benchmarks (`make`).
 
-| Experimento | Script | Archivo principal |
-|---|---|---|
-| E1 | `run_e1.sh` | `results/e1/e1.csv` |
-| E2 | `run_e2.sh` | `results/e2/e2.csv` |
-| E3 | `run_e3.sh` | `results/e3/e3.csv` |
-| E4 | `run_e4.sh` | `results/e4/e4.csv` |
-| E5 | `run_e5.sh` | Según configuración del experimento |
-| E6 | `run_e6.sh` | `results/e6/e6.csv` |
+| Experimento | Comando | Corridas | Regenera |
+|---|---|---|---|
+| E1 | `bash scripts/run_e1.sh` | 6 | `results/e1/e1.csv`, `e1_ipc.png` |
+| E2 | `bash scripts/run_e2.sh` | 12 | `results/e2/e2.csv`, `e2_ipc.png`, `e2_cycles.png` |
+| E3 | `bash scripts/run_e3.sh` | 10 | `results/e3/e3.csv`, `e3_speedup.png`, `e3_insts.png`, `e3_ipc.png` |
+| E4 | `bash scripts/run_e4.sh` | 8 | `results/e4/e4.csv`, `e4_speedup.png`, `e4_efficiency.png`, `e4_l2_misses.png` |
+| E4 (programa completo) | `MODE=full bash scripts/run_e4.sh` | 8 | lo mismo en `results/e4_full/` |
+| E5 | `bash scripts/run_e5.sh` | — | **pendiente** |
+| E6 | `bash scripts/run_e6.sh` | 10 | `results/e6/e6.csv`, `e6_time.png`, `e6_perf_cost.png` |
+| E6 (N = 256) | ver comando en la sección E6 | 3 | lo mismo en `results/e6_n256/` |
+
+Los scripts omiten las corridas que ya tienen `stats.txt`. Por eso, volver a ejecutar el mismo comando (con gem5 y los binarios compilados) solo regenera el CSV y los gráficos a partir de los `stats.txt` versionados. Para repetir las simulaciones se usa `FORCE=1`.
 
 ### 4.1. Variables de ejecución
 
@@ -553,7 +557,9 @@ Cada integrante trabaja en una rama independiente:
 ```text
 integrante1/experimentos-e1-e2
 integrante2/benchmarks
+integrante2/e3
 integrante3/infra
+integrante3/cierre
 ```
 
 Las modificaciones deben integrarse mediante Pull Requests.
@@ -585,28 +591,14 @@ Todo resultado obtenido con apoyo de herramientas de inteligencia artificial gen
 
 ## 9. Estado de integración
 
-Los experimentos E1 y E2 fueron desarrollados en la rama:
-
-```text
-integrante1/experimentos-e1-e2
-```
-
-El commit de integración es:
-
-```text
-44cd67f
-```
-
-Incluye:
-
-- Resultados experimentales.
-- Estadísticas originales.
-- Archivos CSV.
-- Gráficas auxiliares.
-- Script de ejecución de E2.
-- Actualización del informe técnico.
-
-La integración en `main` se gestiona mediante el **Pull Request #2**, pendiente de revisión y aprobación.
+| Experimento | Líder | Estado | Integrado en `main` |
+|---|---|---|---|
+| E1 | todos | completo (6 corridas) | PR #1 (TimingSimple) y PR #2 (O3, Minor) |
+| E2 | Integrante 1 | completo (12 corridas) | PR #2 |
+| E3 | Integrante 2 | completo (10 corridas) | PR #3 y PR #4 |
+| E4 | Integrante 3 | completo (8 + 8 corridas en modo `full`) | PR #1 |
+| E5 | Integrante 4 | **pendiente** | — |
+| E6 | todos | 10 configuraciones `classic` + sensibilidad N = 256; faltan las de protocolo (MESI/MOESI) | PR #1, #3 y #4 |
 
 ---
 
