@@ -1,0 +1,10 @@
+# generado por run_e6.sh el 2026-11-28T15:49:42-06:00
+variant=ARM_MOESI
+exp=e6
+cpu=o3
+cores=8
+threads=8
+width=2
+vl=128
+protocol=moesi
+n=128
