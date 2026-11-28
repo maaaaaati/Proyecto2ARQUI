@@ -1,0 +1,1 @@
+/home/roman/gem5/build/ARM_MOESI/gem5.opt -d /home/roman/Documents/TEC/IIS2026/Arquitectura de Computadoras I/Project_2/Proyecto2ARQUI/results/e5/arm_moesi/gemm_omp_n64_c4 /home/roman/gem5/configs/deprecated/example/se.py -n 4 --cpu-type=TimingSimpleCPU --ruby -c /home/roman/Documents/TEC/IIS2026/Arquitectura de Computadoras I/Project_2/Proyecto2ARQUI/bin/gem5/gemm_omp -o 64 4

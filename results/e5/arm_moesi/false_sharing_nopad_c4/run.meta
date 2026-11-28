@@ -1,0 +1,9 @@
+# generado por run_e5.sh el 2026-11-28T00:47:13-06:00
+variant=ARM_MOESI
+exp=e5
+protocol=ARM_MOESI
+bench=false_sharing
+mode=nopad
+cores=4
+threads=4
+iters=10000

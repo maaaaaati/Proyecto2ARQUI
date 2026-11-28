@@ -1,0 +1,9 @@
+# generado por run_e5.sh el 2026-11-28T00:46:43-06:00
+variant=ARM_MESI
+exp=e5
+protocol=ARM_MESI
+bench=false_sharing
+mode=nopad
+cores=2
+threads=2
+iters=10000
