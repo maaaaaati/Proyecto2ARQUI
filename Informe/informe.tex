@@ -80,8 +80,7 @@ $N=128$, con una fracción serial estimada por la ley de Amdahl del
 orden de $10^{-4}$; al medir el programa completo, la inicialización
 serial y la creación de hilos elevan esa fracción a \SI{1,6}{\percent}
 y limitan el \textit{speedup} a $7{,}17\times$.
-\pendiente{completar con los resultados principales de E1--E3, E5 y la
-arquitectura recomendada en E6 (configuración, costo y tiempo).}
+En E3, la vectorización SVE alcanza un speedup de $43{,}39\times$ para $N=128$ y VL de 1024 bits respecto a la implementación escalar. En E6, la configuración más rápida entre las evaluadas utiliza cuatro núcleos, ancho superescalar 4 y VL de 512 bits, con costo 24 y tiempo de \SI{0,103205}{ms}. La mejor relación rendimiento/costo se obtiene con un núcleo, ancho 4 y VL de 1024 bits. Los resultados de E5 no se incluyen en estas conclusiones mientras permanezcan pendientes.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -208,8 +207,13 @@ sea vectorizado por el compilador:
         \texttt{-DUSE\_SVE}, que reemplaza el bucle interno por el
         kernel de \texttt{gemm\_sve}. Combina los núcleos y la longitud
         vectorial, y es el programa de E6.
-  \item \texttt{false\_sharing}: \pendiente{descripción del
-        microbenchmark de contadores compartidos de E5.}
+  \item \texttt{false\_sharing}: microbenchmark destinado a estudiar el
+        falso compartido (\emph{false sharing}) entre núcleos.
+        Permite comparar el comportamiento de contadores
+        independientes ubicados en una misma línea de caché
+        frente a contadores separados mediante relleno
+        (\emph{padding}), con el objetivo de analizar el
+        tráfico de coherencia y su efecto sobre el rendimiento.
 \end{itemize}
 
 Todos los programas de GEMM inicializan $A$ y $B$ con valores
@@ -245,7 +249,7 @@ Cada experimento se regenera con un solo comando
 los \texttt{stats.txt} en un CSV y produce los gráficos. Los
 \texttt{stats.txt} crudos, los CSV y los gráficos están versionados en
 \texttt{results/}, y el \texttt{README} del repositorio documenta la
-instalación y la reproducción. \pendiente{enlace al repositorio.}
+instalación y la reproducción. El código fuente, los scripts y los resultados están disponibles en \url{https://github.com/maaaaaati/Proyecto2ARQUI}.
 
 \subsection{Limitación encontrada en el núcleo O3}
 
@@ -919,22 +923,35 @@ acumulan en \texttt{results/e6/}.
 
 \subsection{Resultados}
 
-\begin{table}[h]
+
+% INTEGRACION_E6_FINAL_20261129
+\begin{table}[htbp]
 \centering
-\caption{Configuraciones de E6 (GEMM, $N = 128$, caches clásicas salvo
-  que se indique otro protocolo).}
+\caption{Configuraciones evaluadas en E6 para GEMM con $N=128$,
+ordenadas por tiempo de ejecución. Todas emplean cachés clásicas.}
 \label{tab:e6}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{|c|c|c|c|c|c|c|}
+\begin{tabular}{|r|r|r|r|r|r|}
 \hline
-\textbf{Núcl.} & $W$ & \textbf{VL} & \textbf{Prot.} & \textbf{Costo} &
-\textbf{Tiempo [ms]} & \textbf{GFLOP/s/costo} \\ \hline
-8  & 2 & 128 & clásico & 16 & $0{,}2751$ & $0{,}953$ \\ \hline
-16 & 2 & 128 & clásico & 32 & $0{,}1380$ & $0{,}950$ \\ \hline
-\multicolumn{7}{|c|}{\pendiente{otras 4 configuraciones como mínimo}} \\ \hline
+\textbf{Núcl.} & $W$ & \textbf{VL} &
+\textbf{Costo} & \textbf{Tiempo [ms]} &
+\textbf{GFLOP/s/costo} \\ \hline
+4 & 4 & 512 & 24 & $0{,}103205$ & $1{,}69335$ \\ \hline
+2 & 8 & 1024 & 24 & $0{,}108169$ & $1{,}61565$ \\ \hline
+2 & 4 & 1024 & 20 & $0{,}108226$ & $1{,}93775$ \\ \hline
+16 & 2 & 128 & 32 & $0{,}137958$ & $0{,}95009$ \\ \hline
+4 & 2 & 512 & 20 & $0{,}140315$ & $1{,}49461$ \\ \hline
+2 & 2 & 1024 & 18 & $0{,}149084$ & $1{,}56299$ \\ \hline
+2 & 8 & 512 & 16 & $0{,}212278$ & $1{,}23491$ \\ \hline
+2 & 4 & 512 & 12 & $0{,}212903$ & $1{,}64172$ \\ \hline
+1 & 4 & 1024 & 10 & $0{,}215533$ & $1{,}94602$ \\ \hline
+1 & 8 & 1024 & 12 & $0{,}215644$ & $1{,}62084$ \\ \hline
+8 & 2 & 128 & 16 & $0{,}275108$ & $0{,}95288$ \\ \hline
+1 & 2 & 1024 & 9 & $0{,}297332$ & $1{,}56738$ \\ \hline
 \end{tabular}
 \end{table}
+
 
 Las dos primeras filas exploran la estrategia de muchos núcleos simples
 que sugiere E4: núcleos de ancho 2 y VL de 128 bits, que cuestan 2
@@ -952,17 +969,75 @@ El kernel SVE también se nota frente a E4: con 8 núcleos de ancho 2, la
 versión con VL de 128 bits termina en \num{550102} ciclos frente a
 \num{2363489} de la escalar ($4{,}3\times$), y ejecuta
 \num{6.41e6} instrucciones en lugar de \num{14.78e6}.
-\pendiente{configuración recomendada por tiempo y por rendimiento/costo
-cuando estén las 6, y análisis de sensibilidad con $N = 1024$ y
-presupuesto de 16.}
+
+\paragraph{Comparación de configuraciones.}
+Entre las doce configuraciones evaluadas, el menor tiempo de ejecución
+se obtiene con cuatro núcleos, ancho superescalar $W=4$ y longitud
+vectorial de 512 bits. Esta configuración tiene costo 24 y alcanza
+un tiempo de \SI{0,103205}{ms}.
+
+El mayor rendimiento por unidad de costo corresponde a un núcleo,
+$W=4$ y VL de 1024 bits, con costo 10 y un rendimiento normalizado
+de 1,94602 GFLOP/s por unidad de costo. Su tiempo es
+\SI{0,215533}{ms}, por lo que no minimiza la latencia.
+
+\paragraph{Aporte experimental del Integrante 1.}
+Se evaluaron adicionalmente dos configuraciones de dos núcleos
+con VL de 512 bits: $W=4$, costo 12 y tiempo
+\SI{0,212903}{ms}; y $W=8$, costo 16 y tiempo
+\SI{0,212278}{ms}. Aumentar el ancho de 4 a 8 reduce
+el tiempo aproximadamente un 0,294\%, pero aumenta el costo
+un 33,3\%. En consecuencia, la configuración de ancho 4
+presenta una mejor relación rendimiento/costo:
+1,64172 frente a 1,23491 GFLOP/s por unidad.
+
+Los datos originales se conservan en
+\texttt{results/e6/e6.csv} y
+\texttt{results/e6\_marvin/e6.csv}.
+
+\paragraph{Alcance de la recomendación.}
+La selección corresponde a la mejor configuración entre las
+simuladas y no demuestra un óptimo global del espacio de diseño.
+El análisis adicional de sensibilidad con $N=1024$ y presupuesto
+de 16 unidades queda fuera de los resultados verificados
+en esta comparación.
+
 
 % =====================================================================
 \section{Conclusiones}
 \label{sec:conclusiones}
 
-\pendiente{respuesta a la pregunta del proyecto: configuración
-recomendada, su costo y tiempo, y las alternativas descartadas con su
-justificación.}
+
+Los experimentos permiten caracterizar el efecto de la
+microarquitectura, la vectorización y el paralelismo sobre
+el rendimiento de GEMM en gem5. En particular, la exploración
+de E6 demuestra que aumentar un recurso de hardware no
+garantiza una mejora proporcional al costo.
+
+Bajo el presupuesto máximo de 32 unidades y para las
+configuraciones simuladas con $N=128$, se recomienda
+una arquitectura de cuatro núcleos, ancho superescalar
+$W=4$ y longitud vectorial de 512 bits cuando el objetivo
+principal es minimizar el tiempo de ejecución. Su costo
+es 24 unidades y su tiempo medido es \SI{0,103205}{ms}.
+
+Si el criterio prioritario es maximizar el rendimiento
+por unidad de costo, la alternativa recomendada es un
+núcleo, $W=4$ y VL de 1024 bits, con costo 10 y
+1,94602 GFLOP/s por unidad de costo.
+
+Las configuraciones con mayor ancho superescalar no
+resultaron sistemáticamente más eficientes. Por ejemplo,
+para dos núcleos y VL de 512 bits, incrementar $W$ de
+4 a 8 produjo una mejora de tiempo inferior al 0,3\%
+a cambio de un aumento de costo del 33,3\%.
+
+Estas conclusiones se limitan a las configuraciones,
+programas y regiones de interés evaluados. La comparación
+de protocolos de coherencia de E5 deberá incorporarse
+a la conclusión global cuando sus resultados estén
+disponibles y verificados.
+
 
 \pendiente{enlace al video de conclusiones en YouTube (no listado).}
 
