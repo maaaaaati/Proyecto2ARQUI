@@ -80,8 +80,7 @@ $N=128$, con una fracción serial estimada por la ley de Amdahl del
 orden de $10^{-4}$; al medir el programa completo, la inicialización
 serial y la creación de hilos elevan esa fracción a \SI{1,6}{\percent}
 y limitan el \textit{speedup} a $7{,}17\times$.
-\pendiente{completar con los resultados principales de E1--E3, E5 y la
-arquitectura recomendada en E6 (configuración, costo y tiempo).}
+En E1 y E2 ($N=128$), el núcleo O3 acelera $2{,}25\times$ sobre \texttt{TimingSimple}, pero su IPC escalar se satura cerca de $0{,}78$ al ampliar el ancho y el ROB. En E3, SVE logra hasta $43{,}39\times$ con $\text{VL}=1024$ bits. En E5, el falso compartido degrada el rendimiento hasta $9{,}70\times$ en MESI (mitigado en $\approx 19{,}7\%$ por MOESI), pero con particionamiento por filas ambos protocolos difieren en $<0{,}16\%$. En E6, la configuración recomendada es 2 núcleos O3 de ancho 4, $\text{VL}=1024$ bits y MESI (costo 20, $0{,}1082\text{ ms}$, $1{,}938\text{ GFLOP/s/costo}$), mientras que 4 núcleos de ancho 4 y $\text{VL}=512$ bits (costo 24) alcanza el menor tiempo absoluto ($0{,}1032\text{ ms}$).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -208,8 +207,7 @@ sea vectorizado por el compilador:
         \texttt{-DUSE\_SVE}, que reemplaza el bucle interno por el
         kernel de \texttt{gemm\_sve}. Combina los núcleos y la longitud
         vectorial, y es el programa de E6.
-  \item \texttt{false\_sharing}: \pendiente{descripción del
-        microbenchmark de contadores compartidos de E5.}
+  \item \texttt{false\_sharing}: microbenchmark con \texttt{pthreads} para E5 donde $T$ hilos incrementan contadores independientes dentro de la ROI. Opera en dos modos: \texttt{nopad}, con los contadores contiguos en la misma línea de caché de 64~B para inducir falso compartido, y \texttt{pad}, con relleno a 64~B para aislar cada contador en su propia línea.
 \end{itemize}
 
 Todos los programas de GEMM inicializan $A$ y $B$ con valores
@@ -897,10 +895,49 @@ de banda de la memoria principal.
 \section{E5: Coherencia de Memoria}
 \label{sec:e5}
 
-\pendiente{Integrante 4. MESI\_Two\_Level vs.\ MOESI\_CMP\_directory,
-\texttt{false\_sharing} con y sin relleno y GEMM paralelo, 2 a 8 núcleos;
-invalidaciones, mensajes y latencia de fallo. ¿Cuánto cuesta el falso
-compartido? ¿Qué estado del protocolo genera el tráfico extra?}
+%\pendiente{Integrante 4. MESI\_Two\_Level vs.\ $MOESI\_CMP\_directory,
+%\texttt{false\_sharing} con y sin relleno y GEMM %paralelo, 2 a 8 núcleos;
+%invalidaciones, mensajes y latencia de fallo. %¿Cuánto cuesta el falso
+%compartido? ¿Qué estado del protocolo genera el %tráfico extra?}
+
+%%\section{E5: Coherencia de memoria}
+
+Se evaluó el costo del tráfico de coherencia en \texttt{gem5} con el subsistema \texttt{Ruby} (\texttt{--ruby}) y \texttt{TimingSimpleCPU}, comparando \texttt{MESI\_Two\_Level} frente a \texttt{MOESI\_CMP\_directory} para $2$, $4$ y $8$ núcleos. Se ejecutaron \texttt{false\_sharing} ($10\,000$ iteraciones por hilo en modos \texttt{nopad} y \texttt{pad} a $64\text{ B}$) y \texttt{gemm\_omp} ($N=64$), extrayendo únicamente métricas de la ROI. La Tabla~\ref{tab:e5_resumen} resume las 18 simulaciones y la Fig.~\ref{fig:e5_cycles} ilustra el impacto en ciclos.
+
+\begin{table}[!t]
+\centering
+\caption{Resultados de E5 en ROI (Ruby, MESI frente a MOESI).}
+\label{tab:e5_resumen}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{|l|c|r|r|r|r|}
+\hline
+\multicolumn{2}{|c|}{} & \multicolumn{2}{c|}{\textbf{MESI}} & \multicolumn{2}{c|}{\textbf{MOESI}} \\
+\hline
+\textbf{Carga} & $p$ & \textbf{Ciclos} & \textbf{F. L1D} & \textbf{Ciclos} & \textbf{F. L1D} \\
+\hline
+\texttt{fs-nopad}  & 2 & 455\,630    & 20\,056 & 367\,393    & 5\,775  \\ \hline
+\texttt{fs-nopad}  & 4 & 888\,322    & 40\,116 & 712\,071    & 11\,541 \\ \hline
+\texttt{fs-nopad}  & 8 & 1\,782\,866 & 80\,136 & 1\,431\,291 & 22\,981 \\ \hline
+\texttt{fs-pad}    & 2 & 175\,925    & 58      & 176\,174    & 60      \\ \hline
+\texttt{fs-pad}    & 4 & 168\,571    & 119     & 169\,556    & 116     \\ \hline
+\texttt{fs-pad}    & 8 & 183\,854    & 143     & 185\,143    & 125     \\ \hline
+\texttt{gemm\_omp} & 2 & 2\,666\,315 & 666     & 2\,662\,762 & 791     \\ \hline
+\texttt{gemm\_omp} & 4 & 1\,337\,401 & 1\,414  & 1\,335\,359 & 1\,448  \\ \hline
+\texttt{gemm\_omp} & 8 & 672\,368    & 2\,586  & 672\,235    & 2\,574  \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig/e5_false_sharing_cycles.png}
+\caption{Ciclos en ROI de \texttt{false\_sharing} (\texttt{nopad} vs. \texttt{pad} a $64\text{ B}$) en MESI y MOESI.}
+\label{fig:e5_cycles}
+\end{figure}
+
+\textbf{Costo del falso compartido:} En \texttt{nopad}, los contadores de todos los hilos comparten la misma línea de caché de $64\text{ B}$. Como la coherencia opera por línea completa, cada escritura invalida las copias del resto de núcleos y serializa la ejecución: en MESI, los ciclos suben de $455\,630$ a $1\,782\,866$ entre $2$ y $8$ núcleos y los fallos L1D escalan de $20\,056$ a $80\,136$ (IPC estancado en $\approx 0{,}27$). Al rellenar cada contador a $64\text{ B}$ (\texttt{pad}), los fallos L1D caen en más de un $99\%$ (a $143$ en MESI con $8$ núcleos), los ciclos se mantienen estables ($\approx 169\text{k}$--$185\text{k}$) y se obtiene una aceleración de hasta \textbf{9,70$\times$} en MESI ($-89{,}7\%$ ciclos) y \textbf{7,73$\times$} en MOESI ($-87{,}1\%$).
+
+\textbf{MESI frente a MOESI y efecto en GEMM:} Bajo \texttt{nopad}, MOESI reduce los ciclos entre $19{,}4\%$ y $19{,}8\%$ frente a MESI y recorta los fallos L1D y L2 en $\approx 71\%$. El tráfico extra en MESI se origina en el estado \textbf{Modificado (M)}: cuando otro núcleo solicita una línea sucia, MESI obliga a degradarla e impulsar volcados (\textit{write-back}) hacia niveles inferiores. MOESI mitiga esta penalización mediante el estado \textbf{\textit{Owned} (O)}, que permite conservar la línea sucia y transferir copias directamente entre cachés sin escribir de inmediato a memoria principal. Sin embargo, en \texttt{gemm\_omp} ($N=64$) cada hilo escribe filas independientes de $C$ y solo lee $A$ y $B$; al no existir falso compartido, el escalamiento respecto a $2$ núcleos es casi lineal ($1{,}99\times$ con $4$ núcleos y $3{,}97\times$ con $8$) y la diferencia entre MESI y MOESI es menor al $0{,}16\%$, lo que confirma que el protocolo de coherencia no limita el rendimiento de GEMM bien particionado.
 
 % ===================== E6 =====================
 
@@ -1085,14 +1122,21 @@ inversión.
 
 % =====================================================================
 \section{Conclusiones}
-\label{sec:conclusiones}
 
-\pendiente{respuesta a la pregunta del proyecto: configuración
-recomendada, su costo y tiempo, y las alternativas descartadas con su
-justificación.}
+Bajo un presupuesto máximo de 32 unidades de costo para GEMM ($N=128$), la arquitectura recomendada es \textbf{2 núcleos O3 de ancho 4 con SVE de 1024 bits y protocolo MESI} (costo 20; $0{,}1082\text{ ms}$; $38{,}8\text{ GFLOP/s}$ y $1{,}938\text{ GFLOP/s/costo}$). Esta configuración queda a solo $4{,}9\%$ del menor tiempo medido usando un $17\%$ menos de costo y mantiene la máxima eficiencia por unidad de área. Si el único criterio es minimizar el tiempo absoluto en $N=128$, la alternativa estricta es \textbf{4 núcleos de ancho 4 con VL de 512 bits y MESI} (costo 24; $0{,}1032\text{ ms}$; $40{,}6\text{ GFLOP/s}$).
+
+Se descartan las siguientes alternativas:
+\begin{itemize}
+    \item \textbf{Muchos núcleos simples} (\texttt{16n\textperiodcentered w2\textperiodcentered vl128}, costo 32): agota el presupuesto y resulta $27{,}5\%$ más lenta en $N=128$ ($0{,}1380\text{ ms}$). Aunque con $N=256$ supera a la configuración recomendada por menor presión en L1D ($1{,}1301\text{ ms}$ frente a $1{,}6109\text{ ms}$), en matrices grandes conviene aplicar bloqueo por caché antes que sacrificar longitud vectorial.
+    \item \textbf{Ancho superescalar $W=8$}: no ofrece ganancia apreciable frente a $W=4$ ($<0{,}1\%$) porque el bucle SVE queda limitado por dependencias de datos; solo incrementa el costo.
+    \item \textbf{Protocolo MOESI}: aunque reduce en $\approx 19{,}7\%$ los ciclos ante falso compartido (E5), el particionamiento por filas elimina escrituras compartidas y reduce la diferencia frente a MESI a $<0{,}16\%$ en \texttt{gemm\_omp} (y $<0{,}08\%$ en E6 con 8 núcleos), por lo que no justifica su complejidad adicional.
+\end{itemize}
+
+\textbf{Video de conclusiones:} [PENDIENTE: enlace al video en YouTube (no listado)].
 
 \pendiente{enlace al video de conclusiones en YouTube (no listado).}
 
 \printbibliography
 
 \end{document}
+
