@@ -20,8 +20,11 @@ el desarrollo del proyecto.
 | 20–23/11/2026 | Compilación y configuración | Trabajé en la preparación del entorno de simulación. Se presentaron dificultades por las limitaciones de memoria y procesamiento de mi computadora. |
 | 24/11/2026 | Simulaciones | Continué con las ejecuciones de E1 y E2 y la recopilación de estadísticas. |
 | 25/11/2026 | Análisis e integración | Analicé los resultados obtenidos, integré mi parte del informe y publiqué los cambios en el repositorio. |
-| 27/11/2026 | Grabación del video (programada) | Se realizará la grabación del video de exposición del proyecto, en el cual los integrantes explicarán la metodología, los experimentos desarrollados, los resultados obtenidos y el aprendizaje adquirido durante el proceso. |
-| 29/11/2026 | Revisión y entrega final (programadas) | Se realizará una revisión integral del proyecto, verificando el funcionamiento de los scripts, la organización de los resultados, la documentación, el informe técnico y el video. Posteriormente, se efectuará la entrega final. |
+| 29/11/2026 | Grabación del video (programada) | Se tiene preparado el material para la exposición. La grabación se realizará durante el día, con la participación de los integrantes del equipo. |
+| 29/11/2026 | Experimento E6 | Se completaron dos configuraciones propias de GEMM paralelo con SVE, utilizando dos núcleos, VL de 512 bits y anchos superescalares de 4 y 8. Se compararon los tiempos de ejecución y los costos arquitectónicos. |
+| 29/11/2026 | Revisión cruzada E3 | Se documentó la revisión del experimento vectorial SVE desarrollado por otro integrante, considerando scripts, resultados y conclusiones. |
+| 29/11/2026 | Integración del informe | Se completó la integración de la introducción, metodología y resultados de E6. Los cambios se publicaron mediante el commit `8116556`. |
+| 29/11/2026 | Revisión y entrega final (programadas) | Se realizará la revisión final de los entregables antes de su presentación. |
 
 ## 3. Registro de horas
 
@@ -110,6 +113,43 @@ incorporaron al informe técnico.
 Se publicaron los cambios mediante el commit `44cd67f`
 y el Pull Request #2 del repositorio del proyecto.
 
+### 5.4. Experimento E6
+
+Se ejecutaron dos configuraciones propias de GEMM paralelo
+con SVE, ambas con dos núcleos y una longitud vectorial
+de 512 bits.
+
+| Núcleos | Ancho | VL (bits) | Costo | Tiempo (ms) |
+|---:|---:|---:|---:|---:|
+| 2 | 4 | 512 | 12 | 0.212903 |
+| 2 | 8 | 512 | 16 | 0.212278 |
+
+El aumento del ancho superescalar de 4 a 8 produjo una
+reducción del tiempo de aproximadamente 0.294 %, mientras
+que el costo aumentó un 33.3 %.
+
+Esto permitió comprender que incrementar los recursos
+microarquitectónicos no garantiza una mejora proporcional
+en la relación rendimiento/costo.
+
+### 5.5. Revisión cruzada de E3
+
+Se realizó una revisión independiente del experimento
+vectorial SVE, considerando los scripts, los resultados
+experimentales y las conclusiones.
+
+La evidencia se encuentra en:
+
+`report/evidencias/revision_cruzada_E3_Marvin_Zelaya.md`
+
+### 5.6. Integración final
+
+Se completó la integración de la introducción,
+la metodología y los resultados de E6 en el informe.
+
+Los cambios se publicaron mediante el commit `8116556`
+en la rama `integrante1/experimentos-e1-e2`.
+
 ## 6. Uso de inteligencia artificial
 
 Durante el proyecto utilicé herramientas de inteligencia
@@ -139,9 +179,21 @@ Las dificultades de compilación fortalecieron mi capacidad
 para investigar problemas técnicos y adaptar las estrategias
 de trabajo a los recursos disponibles.
 
+La exploración E6 permitió evaluar configuraciones considerando
+simultáneamente el rendimiento y el costo arquitectónico.
+
+La revisión cruzada de E3 también reforzó la importancia
+de comprobar la consistencia y reproducibilidad de los
+resultados experimentales.
+
 ## 8. Conclusión
 
 Las actividades desarrolladas permitieron completar las
-simulaciones y el análisis de E1 y E2, además de adquirir
-experiencia práctica en gem5, interpretación de estadísticas
-y documentación de resultados experimentales.
+simulaciones y el análisis de E1 y E2, ejecutar dos
+configuraciones propias de E6, realizar la revisión
+cruzada de E3 e integrar los resultados al informe.
+
+El proyecto permitió adquirir experiencia práctica
+en gem5, interpretación de estadísticas, evaluación
+de compromisos rendimiento/costo y documentación
+reproducible de resultados experimentales.

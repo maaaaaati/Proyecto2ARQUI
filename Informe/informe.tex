@@ -246,7 +246,7 @@ los \texttt{stats.txt} en un CSV y produce los gráficos. Los
 \texttt{stats.txt} crudos, los CSV y los gráficos están versionados en
 \texttt{results/}, y el \texttt{README} del repositorio documenta la
 instalación y la reproducción. 
-Enlace: https://github.com/maaaaaati/Proyecto2ARQUI.git
+Enlace: \url{https://github.com/maaaaaati/Proyecto2ARQUI}
 
 \subsection{Limitación encontrada en el núcleo O3}
 
@@ -917,8 +917,8 @@ se fija como en E2 y la VL con el parámetro \texttt{sve\_vl\_se}. Se
 reporta el tiempo de la ROI y el rendimiento en GFLOP/s ($2N^3/t$)
 dividido por el costo. Cada configuración se agrega con una línea
 (\texttt{CONFIGS="núcleos:ancho:VL[:protocolo]"}) y las corridas se
-acumulan en \texttt{results/e6/}. Se evaluaron doce configuraciones con
-$N=128$ (diez con cachés clásicas y dos con Ruby) y, para la sensibilidad al tamaño, tres de ellas con $N=256$
+acumulan en \texttt{results/e6/}. Se evaluaron catorce configuraciones con
+$N=128$ (doce con cachés clásicas y dos con Ruby) y, para la sensibilidad al tamaño, tres de ellas con $N=256$
 (\texttt{results/e6\_n256/}).
 
 Cada configuración responde a un resultado previo: muchos núcleos
@@ -949,6 +949,8 @@ las demás usan cachés clásicas.}
 16 & 2 & 128  & 32 & $0{,}1380$ & $30{,}4$ & $0{,}950$ \\ \hline
 4  & 2 & 512  & 20 & $0{,}1403$ & $29{,}9$ & $1{,}495$ \\ \hline
 2  & 2 & 1024 & 18 & $0{,}1491$ & $28{,}1$ & $1{,}563$ \\ \hline
+2  & 8 & 512  & 16 & $0{,}212278$ & $19{,}76$ & $1{,}23491$ \\ \hline
+2  & 4 & 512  & 12 & $0{,}212903$ & $19{,}70$ & $1{,}64172$ \\ \hline
 1  & 4 & 1024 & 10 & $0{,}2155$ & $19{,}5$ & $1{,}946$ \\ \hline
 1  & 8 & 1024 & 12 & $0{,}2156$ & $19{,}5$ & $1{,}621$ \\ \hline
 8  & 2 & 128  & 16 & $0{,}2751$ & $15{,}2$ & $0{,}953$ \\ \hline
@@ -958,7 +960,7 @@ las demás usan cachés clásicas.}
 \end{tabular}
 \end{table}
 
-La Tabla~\ref{tab:e6} resume las doce configuraciones, todas con costo
+La Tabla~\ref{tab:e6} resume las catorce configuraciones, todas con costo
 menor o igual que 32.
 
 \textbf{Muchos núcleos simples.} Las filas de 8 y 16 núcleos de ancho 2
@@ -1006,6 +1008,18 @@ y $B$ solo se leen, así que no hay falso compartido y el protocolo no
 cambia el resultado, a diferencia del microbenchmark de E5. Por eso el
 resto de la exploración se hizo con cachés clásicas.
 
+
+\paragraph{Configuraciones adicionales evaluadas.}
+Se evaluaron dos configuraciones con dos núcleos y longitud
+vectorial de 512 bits. Con ancho $W=4$, costo 12, el tiempo fue
+\SI{0,212903}{ms}; con ancho $W=8$, costo 16, fue
+\SI{0,212278}{ms}. Duplicar el ancho redujo el tiempo
+aproximadamente un 0,294\,\%, pero aumentó el costo un
+33,3\,\%. El rendimiento por unidad de costo fue
+1,64172 y 1,23491 GFLOP/s por unidad, respectivamente.
+Los datos originales se encuentran en
+\texttt{results/e6\_marvin/e6.csv}.
+
 \subsection{Configuración recomendada}
 
 \begin{itemize}
@@ -1025,14 +1039,20 @@ proyecto, la respuesta estricta es 4 núcleos, ancho 4 y VL de 512 bits.
 
 \subsection{Análisis de sensibilidad}
 
-\textbf{Presupuesto de 16.} Con costo menor o igual que 16 quedan cuatro
-de las configuraciones evaluadas. La mejor es 1 núcleo, ancho 4 y VL de
-1024 bits (costo 10, \SI{0,2155}{ms}), que es $1{,}28\times$ más rápida
-que 8 núcleos simples (costo 16, \SI{0,2751}{ms}) y usa 6 unidades
-menos. Con un presupuesto ajustado, la conclusión se mantiene: conviene
-gastar en VL y en ancho 4 antes que en núcleos. Combinaciones de costo
-intermedio como 2 núcleos, ancho 4 y VL de 512 bits (costo 12) no se
-evaluaron y podrían mejorar este resultado.
+\textbf{Presupuesto de 16.}
+Con un presupuesto máximo de 16 unidades quedan seis
+configuraciones evaluadas. El menor tiempo corresponde a
+dos núcleos, ancho 8 y VL de 512 bits, con costo 16 y
+\SI{0,212278}{ms}. La configuración de dos núcleos,
+ancho 4 y VL de 512 bits alcanza \SI{0,212903}{ms}
+con costo 12: es apenas un 0,294\,\% más lenta,
+pero utiliza un 25\,\% menos de presupuesto.
+
+Si el criterio es la eficiencia por unidad de costo,
+un núcleo con ancho 4 y VL de 1024 bits ofrece
+1,946 GFLOP/s por unidad de costo, el mayor valor
+entre las configuraciones evaluadas que cumplen
+el presupuesto.
 
 \begin{table}[!t]
 \centering
