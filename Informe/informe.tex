@@ -917,8 +917,8 @@ se fija como en E2 y la VL con el parámetro \texttt{sve\_vl\_se}. Se
 reporta el tiempo de la ROI y el rendimiento en GFLOP/s ($2N^3/t$)
 dividido por el costo. Cada configuración se agrega con una línea
 (\texttt{CONFIGS="núcleos:ancho:VL[:protocolo]"}) y las corridas se
-acumulan en \texttt{results/e6/}. Se evaluaron diez configuraciones con
-$N=128$ y, para la sensibilidad al tamaño, tres de ellas con $N=256$
+acumulan en \texttt{results/e6/}. Se evaluaron doce configuraciones con
+$N=128$ (diez con cachés clásicas y dos con Ruby) y, para la sensibilidad al tamaño, tres de ellas con $N=256$
 (\texttt{results/e6\_n256/}).
 
 Cada configuración responde a un resultado previo: muchos núcleos
@@ -926,14 +926,16 @@ simples (E4 mostró escalabilidad casi lineal), VL largo con pocos
 núcleos (E3 mostró que alargar VL rinde más por unidad de costo que
 agregar núcleos), y variaciones del ancho con VL largo (E2 mostró que
 el ancho no ayuda al código escalar, pero el kernel SVE tiene otro
-perfil de dependencias).
+perfil de dependencias) y, por E5, la misma configuración de 8 núcleos
+con los protocolos MESI y MOESI de Ruby.
 
 \subsection{Resultados}
 
 \begin{table}[!t]
 \centering
-\caption{Configuraciones de E6 con $N = 128$ (caches clásicas),
-ordenadas por tiempo.}
+\caption{Configuraciones de E6 con $N = 128$, ordenadas por tiempo.
+M y MO: Ruby con MESI\_Two\_Level y MOESI\_CMP\_directory;
+las demás usan cachés clásicas.}
 \label{tab:e6}
 \footnotesize
 \setlength{\tabcolsep}{2pt}
@@ -950,11 +952,13 @@ ordenadas por tiempo.}
 1  & 4 & 1024 & 10 & $0{,}2155$ & $19{,}5$ & $1{,}946$ \\ \hline
 1  & 8 & 1024 & 12 & $0{,}2156$ & $19{,}5$ & $1{,}621$ \\ \hline
 8  & 2 & 128  & 16 & $0{,}2751$ & $15{,}2$ & $0{,}953$ \\ \hline
+8$^{\mathrm{M}}$  & 2 & 128  & 16 & $0{,}2751$ & $15{,}2$ & $0{,}953$ \\ \hline
+8$^{\mathrm{MO}}$ & 2 & 128  & 16 & $0{,}2753$ & $15{,}2$ & $0{,}952$ \\ \hline
 1  & 2 & 1024 & 9  & $0{,}2973$ & $14{,}1$ & $1{,}567$ \\ \hline
 \end{tabular}
 \end{table}
 
-La Tabla~\ref{tab:e6} resume las diez configuraciones, todas con costo
+La Tabla~\ref{tab:e6} resume las doce configuraciones, todas con costo
 menor o igual que 32.
 
 \textbf{Muchos núcleos simples.} Las filas de 8 y 16 núcleos de ancho 2
@@ -992,6 +996,15 @@ agrega costo.
 \textbf{Núcleos con VL largo.} Con ancho 4 y VL de 1024 bits, pasar de
 uno a dos núcleos reduce el tiempo $1{,}99\times$: el reparto por filas
 sigue escalando casi linealmente con el kernel vectorial.
+
+\textbf{Protocolo de coherencia.} Con 8 núcleos de ancho 2 y VL de
+128 bits, GEMM tarda \SI{0,2751}{ms} con MESI\_Two\_Level y
+\SI{0,2753}{ms} con MOESI\_CMP\_directory, frente a \SI{0,2751}{ms}
+con cachés clásicas: diferencias menores que \SI{0,1}{\percent}. En
+GEMM cada hilo escribe solo sus propias filas de $C$ y las matrices $A$
+y $B$ solo se leen, así que no hay falso compartido y el protocolo no
+cambia el resultado, a diferencia del microbenchmark de E5. Por eso el
+resto de la exploración se hizo con cachés clásicas.
 
 \subsection{Configuración recomendada}
 
