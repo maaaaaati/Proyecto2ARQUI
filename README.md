@@ -624,7 +624,11 @@ Todo resultado obtenido con apoyo de herramientas de inteligencia artificial gen
 | E5 | Integrante 4 | completo (18 corridas, Ruby MESI/MOESI) | merge de `wilbert/coherencia` |
 | E6 | todos | 12 configuraciones (10 `classic` + 2 Ruby MESI/MOESI) + sensibilidad N = 256 | PR #1, #3, #4, #6 y `wilbert/coherencia` |
 
-Pendiente de integrar: la rama `integracion-final-marvin` (2 configuraciones de E6 en `results/e6_marvin/`, cambios al informe y documentos de Marvin).
+Las 2 configuraciones de E6 de Integrante 1 (rama `integracion-final-marvin`) están en `results/e6_marvin/` y se regeneran con:
+
+```bash
+OUT=results/e6_marvin CONFIGS="2:4:512 2:8:512" bash scripts/run_e6.sh
+```
 
 ---
 

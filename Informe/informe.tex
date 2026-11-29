@@ -244,7 +244,7 @@ los \texttt{stats.txt} en un CSV y produce los gráficos. Los
 \texttt{stats.txt} crudos, los CSV y los gráficos están versionados en
 \texttt{results/}, y el \texttt{README} del repositorio documenta la
 instalación y la reproducción. 
-Enlace: https://github.com/maaaaaati/Proyecto2ARQUI.git
+Enlace: \url{https://github.com/maaaaaati/Proyecto2ARQUI}
 
 \subsection{Limitación encontrada en el núcleo O3}
 
@@ -937,7 +937,7 @@ Se evaluó el costo del tráfico de coherencia en \texttt{gem5} con el subsistem
 
 \textbf{Costo del falso compartido:} En \texttt{nopad}, los contadores de todos los hilos comparten la misma línea de caché de $64\text{ B}$. Como la coherencia opera por línea completa, cada escritura invalida las copias del resto de núcleos y serializa la ejecución: en MESI, los ciclos suben de $455\,630$ a $1\,782\,866$ entre $2$ y $8$ núcleos y los fallos L1D escalan de $20\,056$ a $80\,136$ (IPC estancado en $\approx 0{,}27$). Al rellenar cada contador a $64\text{ B}$ (\texttt{pad}), los fallos L1D caen en más de un $99\%$ (a $143$ en MESI con $8$ núcleos), los ciclos se mantienen estables ($\approx 169\text{k}$--$185\text{k}$) y se obtiene una aceleración de hasta \textbf{9,70$\times$} en MESI ($-89{,}7\%$ ciclos) y \textbf{7,73$\times$} en MOESI ($-87{,}1\%$).
 
-\textbf{MESI frente a MOESI y efecto en GEMM:} Bajo \texttt{nopad}, MOESI reduce los ciclos entre $19{,}4\%$ y $19{,}8\%$ frente a MESI y recorta los fallos L1D y L2 en $\approx 71\%$. El tráfico extra en MESI se origina en el estado \textbf{Modificado (M)}: cuando otro núcleo solicita una línea sucia, MESI obliga a degradarla e impulsar volcados (\textit{write-back}) hacia niveles inferiores. MOESI mitiga esta penalización mediante el estado \textbf{\textit{Owned} (O)}, que permite conservar la línea sucia y transferir copias directamente entre cachés sin escribir de inmediato a memoria principal. Sin embargo, en \texttt{gemm\_omp} ($N=64$) cada hilo escribe filas independientes de $C$ y solo lee $A$ y $B$; al no existir falso compartido, el escalamiento respecto a $2$ núcleos es casi lineal ($1{,}99\times$ con $4$ núcleos y $3{,}97\times$ con $8$) y la diferencia entre MESI y MOESI es menor al $0{,}16\%$, lo que confirma que el protocolo de coherencia no limita el rendimiento de GEMM bien particionado.
+\textbf{MESI frente a MOESI y efecto en GEMM:} Bajo \texttt{nopad}, MOESI reduce los ciclos entre $19{,}4\%$ y $19{,}8\%$ frente a MESI y recorta los fallos L1D y L2 en $\approx 71\%$. Con 8 núcleos, MOESI registra $57\,221$ invalidaciones de L1 frente a $80\,060$ en MESI ($-29\%$) y $312\,265$ mensajes de coherencia frente a $962\,462$ ($-68\%$), pero la latencia media de un fallo sube de $161$ a $432$ ciclos. La causa está en la implementación de \texttt{MOESI\_CMP\_directory} en gem5: tras obtener una línea para escribir, el L1 la retiene $50$ ciclos (\texttt{use\_timeout\_latency}) y detiene las peticiones reenviadas de otros núcleos hasta el evento \texttt{Use\_Timeout}, cuyo número ($22\,924$) casi iguala a los fallos de L1D ($22\,981$). Así, cada núcleo agrupa varios incrementos por adquisición: hay menos fallos, aunque cada uno espera más. El estado \textit{Owned} (O) evita volcar a memoria una línea sucia compartida, pero no explica por sí solo la ventaja, porque ningún otro núcleo lee los contadores. Sin embargo, en \texttt{gemm\_omp} ($N=64$) cada hilo escribe filas independientes de $C$ y solo lee $A$ y $B$; al no existir falso compartido, el escalamiento respecto a $2$ núcleos es casi lineal ($1{,}99\times$ con $4$ núcleos y $3{,}97\times$ con $8$) y la diferencia entre MESI y MOESI es menor al $0{,}16\%$, lo que confirma que el protocolo de coherencia no limita el rendimiento de GEMM bien particionado.
 
 % ===================== E6 =====================
 
@@ -954,8 +954,8 @@ se fija como en E2 y la VL con el parámetro \texttt{sve\_vl\_se}. Se
 reporta el tiempo de la ROI y el rendimiento en GFLOP/s ($2N^3/t$)
 dividido por el costo. Cada configuración se agrega con una línea
 (\texttt{CONFIGS="núcleos:ancho:VL[:protocolo]"}) y las corridas se
-acumulan en \texttt{results/e6/}. Se evaluaron doce configuraciones con
-$N=128$ (diez con cachés clásicas y dos con Ruby) y, para la sensibilidad al tamaño, tres de ellas con $N=256$
+acumulan en \texttt{results/e6/}. Se evaluaron catorce configuraciones con
+$N=128$ (doce con cachés clásicas y dos con Ruby) y, para la sensibilidad al tamaño, tres de ellas con $N=256$
 (\texttt{results/e6\_n256/}).
 
 Cada configuración responde a un resultado previo: muchos núcleos
@@ -986,6 +986,8 @@ las demás usan cachés clásicas.}
 16 & 2 & 128  & 32 & $0{,}1380$ & $30{,}4$ & $0{,}950$ \\ \hline
 4  & 2 & 512  & 20 & $0{,}1403$ & $29{,}9$ & $1{,}495$ \\ \hline
 2  & 2 & 1024 & 18 & $0{,}1491$ & $28{,}1$ & $1{,}563$ \\ \hline
+2  & 8 & 512  & 16 & $0{,}2123$ & $19{,}8$ & $1{,}235$ \\ \hline
+2  & 4 & 512  & 12 & $0{,}2129$ & $19{,}7$ & $1{,}642$ \\ \hline
 1  & 4 & 1024 & 10 & $0{,}2155$ & $19{,}5$ & $1{,}946$ \\ \hline
 1  & 8 & 1024 & 12 & $0{,}2156$ & $19{,}5$ & $1{,}621$ \\ \hline
 8  & 2 & 128  & 16 & $0{,}2751$ & $15{,}2$ & $0{,}953$ \\ \hline
@@ -995,7 +997,7 @@ las demás usan cachés clásicas.}
 \end{tabular}
 \end{table}
 
-La Tabla~\ref{tab:e6} resume las doce configuraciones, todas con costo
+La Tabla~\ref{tab:e6} resume las catorce configuraciones, todas con costo
 menor o igual que 32.
 
 \textbf{Muchos núcleos simples.} Las filas de 8 y 16 núcleos de ancho 2
@@ -1043,6 +1045,18 @@ y $B$ solo se leen, así que no hay falso compartido y el protocolo no
 cambia el resultado, a diferencia del microbenchmark de E5. Por eso el
 resto de la exploración se hizo con cachés clásicas.
 
+
+\paragraph{Configuraciones adicionales evaluadas.}
+Se evaluaron dos configuraciones con dos núcleos y longitud
+vectorial de 512 bits. Con ancho $W=4$, costo 12, el tiempo fue
+\SI{0,2129}{ms}; con ancho $W=8$, costo 16, fue
+\SI{0,2123}{ms}. Duplicar el ancho redujo el tiempo
+apenas un 0,3\,\%, pero aumentó el costo un
+33\,\%. El rendimiento por unidad de costo fue
+1,64 y 1,23 GFLOP/s por unidad, respectivamente.
+Los datos originales se encuentran en
+\texttt{results/e6\_marvin/e6.csv}.
+
 \subsection{Configuración recomendada}
 
 \begin{itemize}
@@ -1062,14 +1076,20 @@ proyecto, la respuesta estricta es 4 núcleos, ancho 4 y VL de 512 bits.
 
 \subsection{Análisis de sensibilidad}
 
-\textbf{Presupuesto de 16.} Con costo menor o igual que 16 quedan cuatro
-de las configuraciones evaluadas. La mejor es 1 núcleo, ancho 4 y VL de
-1024 bits (costo 10, \SI{0,2155}{ms}), que es $1{,}28\times$ más rápida
-que 8 núcleos simples (costo 16, \SI{0,2751}{ms}) y usa 6 unidades
-menos. Con un presupuesto ajustado, la conclusión se mantiene: conviene
-gastar en VL y en ancho 4 antes que en núcleos. Combinaciones de costo
-intermedio como 2 núcleos, ancho 4 y VL de 512 bits (costo 12) no se
-evaluaron y podrían mejorar este resultado.
+\textbf{Presupuesto de 16.}
+Con un presupuesto máximo de 16 unidades quedan seis
+configuraciones evaluadas. El menor tiempo corresponde a
+dos núcleos, ancho 8 y VL de 512 bits, con costo 16 y
+\SI{0,2123}{ms}. La configuración de dos núcleos,
+ancho 4 y VL de 512 bits alcanza \SI{0,2129}{ms}
+con costo 12: es apenas un 0,3\,\% más lenta,
+pero utiliza un 25\,\% menos de presupuesto.
+
+Si el criterio es la eficiencia por unidad de costo,
+un núcleo con ancho 4 y VL de 1024 bits ofrece
+1,946 GFLOP/s por unidad de costo, el mayor valor
+entre las configuraciones evaluadas que cumplen
+el presupuesto.
 
 \begin{table}[!t]
 \centering
@@ -1122,19 +1142,18 @@ inversión.
 
 % =====================================================================
 \section{Conclusiones}
+\label{sec:conclusiones}
 
-Bajo un presupuesto máximo de 32 unidades de costo para GEMM ($N=128$), la arquitectura recomendada es \textbf{2 núcleos O3 de ancho 4 con SVE de 1024 bits y protocolo MESI} (costo 20; $0{,}1082\text{ ms}$; $38{,}8\text{ GFLOP/s}$ y $1{,}938\text{ GFLOP/s/costo}$). Esta configuración queda a solo $4{,}9\%$ del menor tiempo medido usando un $17\%$ menos de costo y mantiene la máxima eficiencia por unidad de área. Si el único criterio es minimizar el tiempo absoluto en $N=128$, la alternativa estricta es \textbf{4 núcleos de ancho 4 con VL de 512 bits y MESI} (costo 24; $0{,}1032\text{ ms}$; $40{,}6\text{ GFLOP/s}$).
+Bajo un presupuesto máximo de 32 unidades de costo para GEMM ($N=128$), la arquitectura recomendada es \textbf{2 núcleos O3 de ancho 4 con SVE de 1024 bits y protocolo MESI} (costo 20; $0{,}1082\text{ ms}$; $38{,}8\text{ GFLOP/s}$ y $1{,}938\text{ GFLOP/s/costo}$). Esta configuración queda a solo $4{,}9\%$ del menor tiempo medido usando un $17\%$ menos de costo y mantiene la máxima eficiencia por unidad de área. Se midió con la jerarquía de caché clásica; como el protocolo cambia el tiempo de GEMM en menos de $0{,}16\%$ (E5) y $0{,}08\%$ (E6), se recomienda MESI por ser el protocolo más simple. Si el único criterio es minimizar el tiempo absoluto en $N=128$, la alternativa estricta es \textbf{4 núcleos de ancho 4 con VL de 512 bits y MESI} (costo 24; $0{,}1032\text{ ms}$; $40{,}6\text{ GFLOP/s}$).
 
 Se descartan las siguientes alternativas:
 \begin{itemize}
     \item \textbf{Muchos núcleos simples} (\texttt{16n\textperiodcentered w2\textperiodcentered vl128}, costo 32): agota el presupuesto y resulta $27{,}5\%$ más lenta en $N=128$ ($0{,}1380\text{ ms}$). Aunque con $N=256$ supera a la configuración recomendada por menor presión en L1D ($1{,}1301\text{ ms}$ frente a $1{,}6109\text{ ms}$), en matrices grandes conviene aplicar bloqueo por caché antes que sacrificar longitud vectorial.
-    \item \textbf{Ancho superescalar $W=8$}: no ofrece ganancia apreciable frente a $W=4$ ($<0{,}1\%$) porque el bucle SVE queda limitado por dependencias de datos; solo incrementa el costo.
+    \item \textbf{Ancho superescalar $W=8$}: no ofrece ganancia apreciable frente a $W=4$ ($\leq 0{,}3\%$) porque el bucle SVE queda limitado por dependencias de datos; solo incrementa el costo.
     \item \textbf{Protocolo MOESI}: aunque reduce en $\approx 19{,}7\%$ los ciclos ante falso compartido (E5), el particionamiento por filas elimina escrituras compartidas y reduce la diferencia frente a MESI a $<0{,}16\%$ en \texttt{gemm\_omp} (y $<0{,}08\%$ en E6 con 8 núcleos), por lo que no justifica su complejidad adicional.
 \end{itemize}
 
-\textbf{Video de conclusiones:} [PENDIENTE: enlace al video en YouTube (no listado)].
-
-\pendiente{enlace al video de conclusiones en YouTube (no listado).}
+\textbf{Video de conclusiones:} \pendiente{enlace al video en YouTube (no listado).}
 
 \printbibliography
 
