@@ -3,7 +3,7 @@
 **Estudiante:** Marvin Zelaya  
 **Curso:** EL4314 — Arquitectura de Computadores  
 **Proyecto:** Arquitecturas paralelas para la multiplicación de matrices en gem5  
-**Fecha:** 26 de noviembre de 2026
+**Fecha:** 29 de noviembre de 2026
 
 ## 1. Objetivo
 
@@ -33,8 +33,8 @@ Se utilizó la misma escala del diagnóstico inicial:
 | Análisis de IPC, CPI y rendimiento | 2 | 3 | +1 |
 
 **Nota:** Los niveles finales corresponden a una autoevaluación
-provisional basada en las actividades desarrolladas hasta el
-26 de noviembre de 2026.
+personal basada en las actividades desarrolladas durante
+el proyecto, hasta el 29 de noviembre de 2026.
 
 ## 3. Análisis de la evolución
 
@@ -61,9 +61,10 @@ La investigación y preparación del entorno permitieron
 familiarizarme con esta arquitectura, su compilación cruzada
 y su utilización en gem5.
 
-En el caso de SVE, el aprendizaje fue principalmente conceptual,
-ya que mis responsabilidades experimentales se concentraron
-en E1 y E2.
+En el caso de SVE, el aprendizaje comenzó siendo principalmente
+conceptual. Posteriormente, participé en la revisión cruzada
+del experimento E3 y ejecuté dos configuraciones propias
+de E6 con una longitud vectorial de 512 bits.
 
 Por esta razón, considero que todavía necesito profundizar
 en la programación y evaluación de aplicaciones vectorizadas.
@@ -97,6 +98,13 @@ microarquitectónicas de cada configuración.
 
 También aprendí la importancia de verificar las estadísticas
 originales antes de elaborar conclusiones.
+
+En E6 amplié este análisis al comparar rendimiento y costo
+arquitectónico. Al aumentar el ancho superescalar de 4 a 8,
+manteniendo dos núcleos y VL de 512 bits, observé una reducción
+del tiempo de aproximadamente 0.294 %, frente a un aumento
+del costo del 33.3 %. Esto reforzó la importancia de evaluar
+la eficiencia y no solamente el rendimiento absoluto.
 
 ## 4. Evaluación crítica de las estrategias de aprendizaje
 
@@ -141,6 +149,9 @@ y las pruebas preliminares.
 | Configurar gem5 y ejecutar simulaciones ARMv8-A | Cumplida | Se preparó el entorno y se ejecutaron experimentos con estadísticas válidas. |
 | Ejecutar las doce configuraciones de E2 | Cumplida | Se evaluaron las combinaciones de ancho superescalar y ROB previstas. |
 | Procesar e integrar resultados de E1 y E2 | Cumplida | Se organizaron resultados y se incorporaron al informe técnico. |
+| Ejecutar dos configuraciones propias de E6 | Cumplida | Se compararon dos configuraciones con dos núcleos, VL de 512 bits y anchos 4 y 8. |
+| Realizar la revisión cruzada de E3 | Cumplida | Se documentó la revisión de scripts, resultados y conclusiones. |
+| Integrar introducción y metodología al informe | Cumplida | Los cambios quedaron publicados mediante el commit 8116556. |
 
 Las metas técnicas correspondientes a mis experimentos
 se cumplieron.
@@ -202,6 +213,9 @@ Las principales evidencias se encuentran en el repositorio:
 - Análisis técnico incorporado al informe.
 - Commit `44cd67f`.
 - Pull Request #2.
+- Resultados de las dos configuraciones propias de E6.
+- Revisión cruzada de E3: `report/evidencias/revision_cruzada_E3_Marvin_Zelaya.md`.
+- Commit final de integración `8116556`.
 - Bitácora individual AC3.
 
 ## 9. Conclusión
@@ -218,6 +232,12 @@ experimentos reproducibles.
 También adquirí experiencia enfrentando dificultades
 técnicas relacionadas con la compilación y los recursos
 de hardware disponibles.
+
+La exploración E6 me permitió comprender que una configuración
+con mayores recursos no necesariamente ofrece una mejor
+relación rendimiento/costo. La revisión cruzada de E3 también
+fortaleció mi capacidad para evaluar resultados obtenidos
+por otros integrantes del equipo.
 
 Considero que el proyecto contribuyó a mejorar mi capacidad
 para aprender herramientas desconocidas, resolver problemas
