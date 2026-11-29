@@ -29,9 +29,10 @@ source "$(dirname "$0")/common.sh"
 #   Integrante 3 (muchos núcleos simples):  8:2:128 16:2:128
 #   Integrante 2 (VL largo):                4:2:512 2:2:1024 2:4:1024 1:2:1024
 #                                           4:4:512 2:8:1024 1:4:1024 1:8:1024
+#   Integrante 4 (protocolo, Ruby):         8:2:128:mesi 8:2:128:moesi
 # Sensibilidad con N = 256 (results/e6_n256/):
 #   N=256 OUT=results/e6_n256 CONFIGS="8:2:128 16:2:128 2:4:1024" bash scripts/run_e6.sh
-CONFIGS="${CONFIGS:-8:2:128 16:2:128 4:2:512 2:2:1024 2:4:1024 1:2:1024 4:4:512 2:8:1024 1:4:1024 1:8:1024}"
+CONFIGS="${CONFIGS:-8:2:128 16:2:128 4:2:512 2:2:1024 2:4:1024 1:2:1024 4:4:512 2:8:1024 1:4:1024 1:8:1024 8:2:128:mesi 8:2:128:moesi}"
 N="${N:-128}"
 CPU="${CPU:-ArmO3CPU}"
 BIN="$REPO/bin/gem5/gemm_omp_sve"

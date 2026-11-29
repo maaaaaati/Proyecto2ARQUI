@@ -6,15 +6,24 @@
 
 ## 1. Diagnóstico inicial vs. final
 
-| Competencia (de AC1) | Inicial | Final | Evidencia del cambio |
-|---|---:|---:|---|
-| Interpretar `stats.txt` y aislar la ROI | [ ] | [ ] | `parse_stats.py`, `roi_ok` en todos los CSV |
-| Programación paralela con pthreads | [ ] | [ ] | `gemm_omp.c` validado con T = 1–8 |
-| Speedup, Amdahl y Karp-Flatt | [ ] | [ ] | E4: *f* ≈ 10⁻⁴ (ROI) vs. 1,6 % (programa completo) |
-| Automatización con Bash | [ ] | [ ] | `common.sh`, `run_e1/e4/e6.sh` usados por todo el grupo |
-| Compilar y configurar gem5 | [ ] | [ ] | `build_gem5.sh`, diagnóstico de `wbWidth` |
-| Coherencia MESI/MOESI | [ ] | [ ] | [COMPLETAR: honesto si E5 no avanzó] |
-| [resto de AC1] | | | |
+Misma escala que en AC1 (0 = no lo he usado · 1 = teoría · 2 = con documentación y prueba y error · 3 = autónomo y puedo explicarlo).
+
+| # | Competencia (de AC1) | Inicial | Final | Cambio | Evidencia |
+|---|---|---:|---:|---:|---|
+| 1 | Compilar y configurar gem5 (scons/Kconfig, variantes Ruby) | 0 | 3 | +3 | `scripts/build_gem5.sh` (ARM_MESI y ARM_MOESI con Kconfig en gem5 v26) |
+| 2 | Ejecutar simulaciones en modo SE con `se.py` y `--param` | 0 | 3 | +3 | `run_e1.sh`, `run_e4.sh`, `run_e6.sh`; diagnóstico del fallo con `wbWidth` |
+| 3 | Interpretar `stats.txt` y aislar la ROI | 0 | 3 | +3 | `parse_stats.py` (solo la ROI, `roi_ok`, soporte para Ruby) |
+| 4 | Compilación cruzada AArch64 estática y enlace con `libm5.a` | 0 | 2 | +2 | `gemm_omp` y `gemm_omp_sve` en el `Makefile`, validados en QEMU y gem5 |
+| 5 | Programación paralela con pthreads / OpenMP | 0 | 2 | +2 | `gemm_omp.c` validado con T = 1, 2, 3, 4, 8 |
+| 6 | Speedup, eficiencia, Amdahl y Karp-Flatt | 3 | 3 | 0 | `amdahl.py`; E4: *f* ≈ 10⁻⁴ (solo cálculo) vs. 1,6 % (programa completo) |
+| 7 | Jerarquía de caché multinúcleo (L1 privadas, L2 compartida) | 3 | 3 | 0 | análisis de fallos de L1D y L2 en E4 |
+| 8 | Protocolos de coherencia MESI / MOESI y falso compartido | 3 | 3 | 0 | revisión cruzada de E5 (`report/evidencias/revision_cruzada_E5_Matias_Camacho.md`) |
+| 9 | Automatización con Bash | 1 | 3 | +2 | `common.sh` (corridas en paralelo, una carpeta por corrida), usado por todo el grupo |
+| 10 | Python para análisis de datos (CSV, Matplotlib) | 3 | 3 | 0 | `parse_stats.py`, `plot.py`, `amdahl.py`, `e6_cost.py` |
+| 11 | Git en equipo (ramas, Pull Requests, conflictos) | 2 | 3 | +1 | rama `integrante3/infra`, PR #1, conflicto de `.gitignore` resuelto (`5182001`) |
+| 12 | Redacción técnica en LaTeX con formato IEEE | 3 | 3 | 0 | plantilla del informe (`7b35567`) y sección E4 |
+
+**Mayor avance:** las competencias de gem5 (1–3), que partían de 0 y eran las que bloqueaban todo el proyecto, terminaron en 3. Compilación cruzada y pthreads (4–5) quedaron en 2: los usé con éxito, pero con apoyo de documentación y de IA. Las competencias que ya traía del curso (6–8, 10, 12) no subieron de nivel, pero se aplicaron a datos reales.
 
 ## 2. Juicio sobre cada estrategia
 

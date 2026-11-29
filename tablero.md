@@ -1,6 +1,6 @@
 # Tablero de tareas
 
-Tareas de la repartición del trabajo, con su responsable y estado. El estado se verificó contra el historial de git el 28/11/2026.
+Tareas de la repartición del trabajo, con su responsable y estado. El estado se verificó contra el historial de git el 29/11/2026.
 
 **Leyenda:** ✅ hecho (con evidencia en el repositorio) · ⏳ pendiente · ❓ no verificable desde el repositorio · ★ responsable de integración esa semana
 
@@ -16,9 +16,9 @@ Tareas de la repartición del trabajo, con su responsable y estado. El estado se
 | E1 con O3 | I1 | ✅ | `results/e1/o3_*` (`44cd67f`) |
 | `gemm_scalar.c`, `gemm_sve.c`, validación N = 16 | I2 | ✅ | `0eaf769`, `806a49f`, `72cf090` |
 | E1 con Minor | I2 | ✅ | `results/e1/minor_*` |
-| `false_sharing.c` (con y sin relleno) | I4 | ⏳ | no existe en el repositorio |
+| `false_sharing.c` (con y sin relleno) | I4 | ✅ | `52e0f76` (28/11) |
 | CSV y gráfico de E1, explicación en orden vs. fuera de orden | I4 | ✅ | `results/e1/e1.csv`, `e1_ipc.png`, informe §E1 |
-| Plan AC1 y ficha AC2 (cada integrante) | todos | ⏳/❓ | solo los de I1 en `report/aprendizaje_continuo/` |
+| Plan AC1 y ficha AC2 (cada integrante) | todos | ✅ | `report/aprendizaje_continuo/` (los 4) |
 
 ## Semana 2 · E2, E3 y avance (★ Integrante 4)
 
@@ -28,7 +28,7 @@ Tareas de la repartición del trabajo, con su responsable y estado. El estado se
 | E3: escalar vs. SVE, VL 128–1024 | I2 | ✅ | `results/e3/`, `572ddd7` |
 | `gemm_omp.c` (pthreads), validado con 1 y 2 núcleos | I3 | ✅ | `38539da` |
 | Lista de bloqueos y plan de la semana 3 | I3 | ❓ | sin minuta |
-| Prueba de Ruby (MESI y MOESI) con `false_sharing` | I4 | ⏳ | sin resultados |
+| Prueba de Ruby (MESI y MOESI) con `false_sharing` | I4 | ✅ | se hizo dentro de E5 (`results/e5/`) |
 | Diapositivas del avance (E1–E3) | I4 | ❓ | fuera del repositorio |
 
 ## Semana 3 · E4, E5 y E6 (★ Integrante 1)
@@ -39,9 +39,9 @@ Tareas de la repartición del trabajo, con su responsable y estado. El estado se
 | E6: 2 configuraciones de muchos núcleos simples | I3 | ✅ | `c8_w2_vl128`, `c16_w2_vl128` |
 | Coordinar E6: tabla final y sensibilidad | I2 | ✅ | `results/e6/e6.csv`, `results/e6_n256/` |
 | E6: 2 configuraciones con VL largo | I2 | ✅ | `8cd65c0`, `cc68388`, `e7ca3ef` |
-| E6: 2 configuraciones de núcleos anchos | I1 | ❓ | no hay commits de I1 en E6; las configuraciones de ancho 8 (`c2_w8_vl1024`, `c1_w8_vl1024`) las subió I2 |
-| E5: protocolo × relleno × núcleos | I4 | ⏳ | no existe |
-| E6: 2 configuraciones de protocolo | I4 | ⏳ | todas las de E6 son `classic` |
+| E6: 2 configuraciones de núcleos anchos | I1 | ⏳ | `results/e6_marvin/` (`c2_w4_vl512`, `c2_w8_vl512`), solo en la rama `integracion-final-marvin`, sin integrar |
+| E5: protocolo × relleno × núcleos | I4 | ✅ | `results/e5/` (18 corridas), `52e0f76` |
+| E6: 2 configuraciones de protocolo | I4 | ✅ | `c8_w2_vl128_mesi`, `c8_w2_vl128_moesi` |
 | Explicación oral de la revisión cruzada (5 min) | todos | ❓ | sin minuta |
 
 ## Semana 4 · Cierre (★ Integrante 2)
@@ -53,19 +53,22 @@ Tareas de la repartición del trabajo, con su responsable y estado. El estado se
 | Informe: sección E6 y sensibilidad | I2 | ✅ | `448c5ee` |
 | Respuestas escritas a preguntas del video (3 días) | I2 | ⏳ | después de publicar el video |
 | Informe: sección E4 | I3 | ✅ | `informe.tex` §E4 |
-| README de reproducción | I3 | ✅ | rama `integrante3/cierre` |
+| README de reproducción | I3 | ✅ | en `main` (`247a02a`); actualizado con E5 el 29/11 |
 | Video: subtítulos, subida no listada, prueba del enlace | I3 | ⏳ | |
-| Informe: sección E5, Conclusiones y formato IEEE (≤ 8 págs.) | I4 | ⏳ | `\pendiente` en las líneas 83, 211, 900, 1077 y 1081 |
+| Informe: sección E5 y Conclusiones | I4 | ✅ | `informe.tex` §E5 y §Conclusiones |
+| Informe: formato IEEE (≤ 8 págs.) | I4 | ⏳ | el PDF de `main` tiene **9 páginas** |
+| Enlace del video en el informe | todos | ⏳ | último `\pendiente` (aparece dos veces en Conclusiones) |
 | Video: grabación y edición | I4 | ⏳ | |
-| Reflexión AC4, bitácora AC3 y coevaluación | todos | ⏳ | |
+| Reflexión AC4 y bitácora AC3 | todos | ✅/⏳ | subidas por los 4; a las de I3 les faltan partes **[COMPLETAR]** |
+| Coevaluación | todos | ⏳ | solo la de I1 (rama `integracion-final-marvin`) |
 
 ## Revisiones cruzadas
 
 | Revisor | Revisa | Estado |
 |---|---|---|
-| I1 | E3 | ❓ |
+| I1 | E3 | ✅ en la rama `integracion-final-marvin` (`revision_cruzada_E3_Marvin_Zelaya.md`), sin integrar |
 | I2 | E4 | ❓ |
-| I3 | E5 | ⏳ bloqueada: E5 no existe |
+| I3 | E5 | ⏳ borrador en `report/evidencias/revision_cruzada_E5_Matias_Camacho.md` |
 | I4 | E2 | ❓ |
 
 ## Cómo pasarlo a GitHub Projects

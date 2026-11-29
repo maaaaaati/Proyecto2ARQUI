@@ -91,26 +91,26 @@ Proyecto2ARQUI/
 │   ├── gemm_scalar.c      GEMM escalar (E1, E2, E3)
 │   ├── gemm_sve.c         GEMM con intrínsecos SVE (E3)
 │   ├── gemm_omp.c         GEMM paralelo con pthreads (E4); con -DUSE_SVE → gemm_omp_sve (E6)
-│   └── false_sharing.c    (PENDIENTE · E5)
+│   └── false_sharing.c    contadores con y sin relleno a 64 B (E5)
 │
 ├── configs/               (vacía: se usa se.py de gem5 con --param)
 │
 ├── scripts/
 │   ├── build_gem5.sh      compila build/ARM_MESI y build/ARM_MOESI
 │   ├── common.sh          run_sim, paralelismo (JOBS) y FORCE
-│   ├── run_e1.sh … run_e4.sh, run_e6.sh
-│   ├── run_e5.sh          (PENDIENTE · E5)
+│   ├── run_e1.sh … run_e6.sh
 │   ├── parse_stats.py     stats.txt → CSV (solo la ROI)
 │   ├── plot.py            CSV → gráficos
 │   ├── amdahl.py          speedup, eficiencia, Karp-Flatt y Amdahl (E4)
 │   ├── e3_speedup.py      speedup y reducción de instrucciones (E3)
+│   ├── e5_plots.py        gráficos de E5 (false_sharing y gemm_omp)
 │   └── e6_cost.py         costo, tiempo y GFLOP/s por costo (E6)
 │
 ├── results/
 │   ├── e1/ e2/ e3/ e4/ e6/    una carpeta por corrida + CSV + gráficos
 │   ├── e4_full/               E4 con la ROI sobre el programa completo
 │   ├── e6_n256/               sensibilidad de E6 con N = 256
-│   └── e5/                    (PENDIENTE)
+│   └── e5/                    arm_mesi/ y arm_moesi/ (Ruby) + CSV + gráficos
 │
 ├── Informe/               informe.tex, informe.pdf, fig/, referencias.bib
 ├── report/
@@ -307,15 +307,36 @@ Las variantes disponibles son:
 - MESI: `MESI_Two_Level`.
 - MOESI: `MOESI_CMP_directory`.
 
-El experimento compara ambos protocolos con el microbenchmark `false_sharing` (contadores con y sin relleno a 64 bytes) y con GEMM paralelo, de 2 a 8 núcleos. Mide invalidaciones, mensajes y latencia de fallo.
+Se usa Ruby (`--ruby`) con `TimingSimpleCPU` y 2, 4 y 8 núcleos, con tres cargas:
 
-> **Estado: pendiente (líder: Integrante 4).** Todavía no existen en el repositorio `src/false_sharing.c`, `scripts/run_e5.sh` ni `results/e5/`. Cuando se agreguen, se ejecutará con:
->
-> ```bash
-> bash scripts/run_e5.sh
-> ```
->
-> y esta sección se debe actualizar con los archivos de salida.
+- `false_sharing nopad`: los contadores de todos los hilos comparten una línea de 64 B.
+- `false_sharing pad`: cada contador ocupa su propia línea (relleno a 64 B).
+- `gemm_omp` con N = 64: GEMM paralelo por filas, sin escrituras compartidas.
+
+En total son 18 corridas (2 protocolos × 3 cargas × 3 tamaños).
+
+**Ejecución:**
+
+```bash
+bash scripts/run_e5.sh
+```
+
+**Resultados:**
+
+```text
+results/e5/e5.csv
+results/e5/e5_false_sharing_cycles.png
+results/e5/e5_false_sharing_misses.png
+results/e5/e5_gemm_omp.png
+```
+
+Con Ruby, `parse_stats.py` llena `l1d_misses`, `l1i_misses` y `l2_misses` desde las caches de Ruby, y agrega tres columnas:
+
+| Columna | Qué mide |
+|---|---|
+| `ruby_miss_latency` | latencia media de un fallo, en ciclos |
+| `ruby_msgs` | mensajes totales en la red de coherencia |
+| `ruby_invalidations` | copias de L1 perdidas porque otro núcleo escribe (`Inv` + `Fwd_GETX`) |
 
 ### E6. Exploración del espacio de diseño
 
@@ -328,7 +349,7 @@ Se comparan configuraciones que combinan:
 
 El objetivo es estudiar el compromiso entre rendimiento y costo arquitectónico.
 
-**Ejecución** (sin argumentos corre las 10 configuraciones del informe):
+**Ejecución** (sin argumentos corre las 12 configuraciones del informe, incluidas las 2 con Ruby):
 
 ```bash
 bash scripts/run_e6.sh
@@ -382,8 +403,8 @@ Un comando por experimento regenera las corridas, el CSV y los gráficos. Todos 
 | E3 | `bash scripts/run_e3.sh` | 10 | `results/e3/e3.csv`, `e3_speedup.png`, `e3_insts.png`, `e3_ipc.png` |
 | E4 | `bash scripts/run_e4.sh` | 8 | `results/e4/e4.csv`, `e4_speedup.png`, `e4_efficiency.png`, `e4_l2_misses.png` |
 | E4 (programa completo) | `MODE=full bash scripts/run_e4.sh` | 8 | lo mismo en `results/e4_full/` |
-| E5 | `bash scripts/run_e5.sh` | — | **pendiente** |
-| E6 | `bash scripts/run_e6.sh` | 10 | `results/e6/e6.csv`, `e6_time.png`, `e6_perf_cost.png` |
+| E5 | `bash scripts/run_e5.sh` | 18 | `results/e5/e5.csv`, `e5_false_sharing_cycles.png`, `e5_false_sharing_misses.png`, `e5_gemm_omp.png` |
+| E6 | `bash scripts/run_e6.sh` | 12 | `results/e6/e6.csv`, `e6_time.png`, `e6_perf_cost.png` |
 | E6 (N = 256) | ver comando en la sección E6 | 3 | lo mismo en `results/e6_n256/` |
 
 Los scripts omiten las corridas que ya tienen `stats.txt`. Por eso, volver a ejecutar el mismo comando (con gem5 y los binarios compilados) solo regenera el CSV y los gráficos a partir de los `stats.txt` versionados. Para repetir las simulaciones se usa `FORCE=1`.
@@ -558,8 +579,11 @@ Cada integrante trabaja en una rama independiente:
 integrante1/experimentos-e1-e2
 integrante2/benchmarks
 integrante2/e3
+integrante2/cierre
 integrante3/infra
 integrante3/cierre
+wilbert/coherencia
+integracion-final-marvin
 ```
 
 Las modificaciones deben integrarse mediante Pull Requests.
@@ -597,8 +621,10 @@ Todo resultado obtenido con apoyo de herramientas de inteligencia artificial gen
 | E2 | Integrante 1 | completo (12 corridas) | PR #2 |
 | E3 | Integrante 2 | completo (10 corridas) | PR #3 y PR #4 |
 | E4 | Integrante 3 | completo (8 + 8 corridas en modo `full`) | PR #1 |
-| E5 | Integrante 4 | **pendiente** | — |
-| E6 | todos | 10 configuraciones `classic` + sensibilidad N = 256; faltan las de protocolo (MESI/MOESI) | PR #1, #3 y #4 |
+| E5 | Integrante 4 | completo (18 corridas, Ruby MESI/MOESI) | merge de `wilbert/coherencia` |
+| E6 | todos | 12 configuraciones (10 `classic` + 2 Ruby MESI/MOESI) + sensibilidad N = 256 | PR #1, #3, #4, #6 y `wilbert/coherencia` |
+
+Pendiente de integrar: la rama `integracion-final-marvin` (2 configuraciones de E6 en `results/e6_marvin/`, cambios al informe y documentos de Marvin).
 
 ---
 

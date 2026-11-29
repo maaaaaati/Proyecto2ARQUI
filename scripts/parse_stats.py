@@ -112,6 +112,31 @@ def metrics(st):
         m[lvl + "_accesses"] = acc
         m[lvl + "_miss_rate"] = ratio(miss, acc)
 
+    # Ruby (se.py --ruby): las caches tienen otros nombres. Solo se usa si no hay
+    # caches clásicas, y las columnas ruby_* solo aparecen en corridas con Ruby.
+    if st.get("system.ruby.m_missLatencyHistSeqr::mean") is not None:
+        for lvl, pat in (("l1d", r"system\.ruby\.l1_cntrl\d+\.L1Dcache"),
+                         ("l1i", r"system\.ruby\.l1_cntrl\d+\.L1Icache"),
+                         ("l2", r"system\.ruby\.l2_cntrl\d+\.L2cache")):
+            if m[lvl + "_accesses"] is not None:
+                continue
+            miss = total(st, pat + r"\.m_demand_misses")
+            acc = total(st, pat + r"\.m_demand_accesses")
+            if acc is not None and miss is None:
+                miss = 0.0
+            m[lvl + "_misses"] = miss
+            m[lvl + "_accesses"] = acc
+            m[lvl + "_miss_rate"] = ratio(miss, acc)
+        # latencia media de un fallo (ciclos), medida en los secuenciadores
+        m["ruby_miss_latency"] = st.get("system.ruby.m_missLatencyHistSeqr::mean")
+        # mensajes totales en la red de coherencia (todas las clases)
+        m["ruby_msgs"] = total(st, r"system\.ruby\.network\.msg_count\.\w+")
+        # copias de L1 que se pierden porque otro núcleo quiere escribir:
+        # Inv (copias compartidas) + Fwd_GETX (el dueño entrega la línea y la invalida)
+        inv = [st.get("system.ruby.L1Cache_Controller.Inv::total"),
+               st.get("system.ruby.L1Cache_Controller.Fwd_GETX::total")]
+        m["ruby_invalidations"] = sum(v for v in inv if v is not None)
+
     # O3 (quedan vacías con TimingSimple / Minor)
     m["branch_mispredicts"] = total(st, CPU + r"\.commit\.branchMispredicts")
     m["rob_full_events"] = total(st, CPU + r"\.rename\.ROBFullEvents")
@@ -155,7 +180,8 @@ def main():
             idx = min(args.block, len(blocks)) - 1
             st = blocks[idx]
 
-            row = {"run": os.path.relpath(folder, root), "roi_ok": int(roi_ok)}
+            run = os.path.relpath(folder, root).replace(os.sep, "/")
+            row = {"run": run, "roi_ok": int(roi_ok)}
             row.update(read_meta(folder))
             row.update(metrics(st))
             for rx in args.extra:

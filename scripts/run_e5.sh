@@ -6,6 +6,11 @@
 #   bash scripts/run_e5.sh
 #   CORES="2" ITERS=1000 bash scripts/run_e5.sh            # prueba de humo
 #   JOBS=3 FORCE=1 bash scripts/run_e5.sh                  # repetir todo con 3 en paralelo
+#
+# Salida:
+#   results/e5/arm_{mesi,moesi}/<bench>_<modo>_c<núcleos>/stats.txt
+#   results/e5/e5.csv   (ROI; con Ruby agrega ruby_miss_latency, ruby_msgs y ruby_invalidations)
+#   results/e5/e5_false_sharing_cycles.png, e5_false_sharing_misses.png, e5_gemm_omp.png
 
 set -euo pipefail
 
@@ -65,4 +70,6 @@ python3 "$SCRIPT_DIR/parse_stats.py" "$OUT_ROOT" \
     -o "$OUT_ROOT/e5.csv" \
     --extra ".*(Misses|misses|Invalidat|Writeback|writeback|upgrades|Upgrade).*"
 
-echo "Listo. CSV generado en: $OUT_ROOT/e5.csv"
+python3 "$SCRIPT_DIR/e5_plots.py" "$OUT_ROOT/e5.csv"
+
+echo "Listo. CSV y gráficos en: $OUT_ROOT/"
