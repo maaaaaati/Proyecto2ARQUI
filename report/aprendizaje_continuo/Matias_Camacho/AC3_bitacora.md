@@ -90,7 +90,7 @@ Todas las simulaciones de esta sesión suman ~20 min de cómputo, porque corrier
 | — | `parse_stats.py` con soporte para Ruby; `e5_plots.py`; `run_e5.sh` genera sus gráficos; `run_e6.sh` corre las 12 configuraciones; README actualizado con E5 | Reproducibilidad | IA, V | ~1 h | `e5.csv` con los fallos de L1D/L2 que antes quedaban vacíos, más latencia, mensajes e invalidaciones, sin cambiar ningún valor existente | `scripts/parse_stats.py`, `scripts/e5_plots.py`, `results/e5/e5.csv` |
 | — | Revisión cruzada de E5: verificar código, logs y números del informe | Revisión cruzada | V, P | ~1,5 h | Números verificados. Tres observaciones para el líder de E5: faltan métricas, la explicación de MOESI está incompleta (`Use_Timeout`) y la recomendación dice "MESI" sin una corrida con MESI | `report/evidencias/revision_cruzada_E5_Matias_Camacho.md` |
 | — | Cierre de AC1, AC2 y AC4 (fuentes, niveles finales, nueva brecha B3) | AC | — | ~1 h | AC1 y AC2 completos; tabla del AC4 terminada | `report/aprendizaje_continuo/Matias_Camacho/` |
-| — | Edición del video de conclusiones (encargado) | Entrega | P | ~4 h (estimado) | [COMPLETAR al terminar: duración final y enlace] | video en YouTube (no listado) |
+| — | Edición del video de conclusiones (encargado) | Entrega | P | ~4 h (estimado) | Video publicado (no listado), duración 13:51 | https://youtu.be/uJ73SWN7_0c |
 
 ## Lo que no se hizo (según la repartición)
 
@@ -110,4 +110,4 @@ Verificación propia de cada resultado:
 - Todas las corridas con `roi_ok=1`.
 - E4 repetido el 24/11 con resultados idénticos.
 
-Los dos errores reales (`wbWidth` y la stat omitida) aparecieron al correr gem5, no en el código generado. [Ajustar si la IA no se usó en alguno de estos puntos.]
+Los dos errores reales (`wbWidth` y la stat omitida) aparecieron al correr gem5, no en el código generado.

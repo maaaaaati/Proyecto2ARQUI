@@ -54,11 +54,11 @@ Tareas de la repartición del trabajo, con su responsable y estado. El estado se
 | Respuestas escritas a preguntas del video (3 días) | I2 | ⏳ | después de publicar el video |
 | Informe: sección E4 | I3 | ✅ | `informe.tex` §E4 |
 | README de reproducción | I3 | ✅ | en `main` (`247a02a`); actualizado con E5 el 29/11 |
-| Video: subtítulos, subida no listada, prueba del enlace | I3 | ⏳ | |
+| Video: subtítulos, subida no listada, prueba del enlace | I3 | ✅ | https://youtu.be/uJ73SWN7_0c |
 | Informe: sección E5 y Conclusiones | I4 | ✅ | `informe.tex` §E5 y §Conclusiones |
-| Informe: formato IEEE (≤ 8 págs.) | I4 | ⏳ | el PDF de `main` tiene **9 páginas** |
-| Enlace del video en el informe | todos | ⏳ | último `\pendiente` (aparece dos veces en Conclusiones) |
-| Video: grabación y edición | I4 | ⏳ | |
+| Informe: formato IEEE (≤ 8 págs.) | I4 | ✅ | 8 páginas (`6a4b63a`) |
+| Enlace del video en el informe | todos | ✅ | `informe.tex` §Conclusiones |
+| Video: grabación y edición | I4 | ✅ | https://youtu.be/uJ73SWN7_0c |
 | Reflexión AC4 y bitácora AC3 | todos | ✅/⏳ | subidas por los 4; a las de I3 les faltan partes **[COMPLETAR]** |
 | Coevaluación | todos | ⏳ | solo la de I1 (rama `integracion-final-marvin`) |
 

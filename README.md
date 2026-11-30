@@ -565,6 +565,8 @@ Las figuras y tablas del documento se generan mediante herramientas de LaTeX, in
 
 La extensión máxima establecida es de **8 páginas**.
 
+Video de conclusiones (YouTube, no listado): https://youtu.be/uJ73SWN7_0c
+
 ---
 
 ## 8. Flujo de trabajo colaborativo
