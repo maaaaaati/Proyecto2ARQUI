@@ -16,8 +16,8 @@
 | Barrido completo de E5 (18 corridas) y gráficos | Semana 3 | Semana 3 (25–28/11) | Completado con `false_sharing` (`nopad`/`pad`) y `gemm_omp` ($N=64$) |
 | 2 configuraciones propias en E6 con Ruby | Semana 3 | Semana 4 (28/11) | Completado (`8:2:128:mesi` y `8:2:128:moesi`) |
 | Secciones II-B, VII (E5), IX (Conclusiones), Resumen y formato IEEE | Semana 4 | Semana 4 (28–29/11) | A tiempo; ajustado a límite de 8 páginas |
-| Revisión cruzada de E2 (PR de I1) | Semana 4 | Pendiente de cierre | En curso junto con el cierre final |
-| Grabación/edición de video y enlace en informe | Semana 4 | 29–30/11 | Pendiente de publicación en YouTube no listado |
+| Revisión cruzada de E2 (PR de I1) | Semana 4 | 29/11 | Completada: `report/evidencias/revision_cruzada_E2_Wilbert_Roman.md` (aprobado; observación sobre `LQFullEvents`) |
+| Grabación/edición de video y enlace en informe | Semana 4 | 29/11 | Completado: publicado como no listado (https://youtu.be/uJ73SWN7_0c, 13:51 min) y enlazado en las Conclusiones del informe |
 
 ## Registro
 
@@ -46,10 +46,9 @@
 | S7 | Redactar la descripción de `false_sharing` (II-B), la Sección VII (E5) completa con Tabla 8 y Fig. 8, las Conclusiones (IX) y el cierre del Resumen. | B3 | IA, V, P | ~3 h | Secciones integradas con datos reales de las simulaciones y coherentes con E1–E6 del equipo. | `informe.pdf` |
 | S8 | Depurar errores de formato en LaTeX: adaptar Tabla 8 al estilo de cuadrícula sin `booktabs`, corregir `\end{abstract}` faltante (que ponía todo el PDF en negrita), restaurar `\label{sec:conclusiones}` para quitar `??` y ajustar el documento a 8 páginas. | B3 | E, V, IA | ~2 h | PDF compilado limpio, sin errores de referencia y listo para pegar el enlace del video. **Meta de B3 cumplida.** | `informe.pdf` |
 
-## Lo que falta por cerrar
+## Cierre de pendientes
 
-- **Revisión cruzada de E2:** finalizar revisión del PR de E2 del Integrante 1.
-- **Video de conclusiones:** grabar bloque de resultados E5, cierre de Conclusiones y aporte de AC; editar y pegar enlace en la Sección IX.
+- **Revisión cruzada de E2:** completada el 29/11 (`report/evidencias/revision_cruzada_E2_Wilbert_Roman.md`).
 
 ## Resumen de estrategias
 

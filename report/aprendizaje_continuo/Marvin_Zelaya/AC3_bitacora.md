@@ -20,7 +20,7 @@ el desarrollo del proyecto.
 | 20–23/11/2026 | Compilación y configuración | Trabajé en la preparación del entorno de simulación. Se presentaron dificultades por las limitaciones de memoria y procesamiento de mi computadora. |
 | 24/11/2026 | Simulaciones | Continué con las ejecuciones de E1 y E2 y la recopilación de estadísticas. |
 | 25/11/2026 | Análisis e integración | Analicé los resultados obtenidos, integré mi parte del informe y publiqué los cambios en el repositorio. |
-| 29/11/2026 | Grabación del video (programada) | Se tiene preparado el material para la exposición. La grabación se realizará durante el día, con la participación de los integrantes del equipo. |
+| 29/11/2026 | Grabación del video | Se grabó el video de conclusiones con la participación de los cuatro integrantes. Quedó publicado en YouTube como no listado (https://youtu.be/uJ73SWN7_0c, 13:51 min). |
 | 29/11/2026 | Experimento E6 | Se completaron dos configuraciones propias de GEMM paralelo con SVE, utilizando dos núcleos, VL de 512 bits y anchos superescalares de 4 y 8. Se compararon los tiempos de ejecución y los costos arquitectónicos. |
 | 29/11/2026 | Revisión cruzada E3 | Se documentó la revisión del experimento vectorial SVE desarrollado por otro integrante, considerando scripts, resultados y conclusiones. |
 | 29/11/2026 | Integración del informe | Se completó la integración de la introducción, metodología y resultados de E6. Los cambios se publicaron mediante el commit `8116556`. |

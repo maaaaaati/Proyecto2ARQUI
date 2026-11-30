@@ -20,7 +20,7 @@
 | Coordinar E6 y 2 configuraciones propias | Semana 3 (19–25/11) | 26/11 | +1 día. Hice 8 configuraciones y la sensibilidad con N = 256 |
 | Sección E6 del informe | Semana 4 | 26/11 | a tiempo |
 | Diapositivas y guion de E3 y E6 para el video | Semana 4 | 28/11 | a tiempo |
-| Respuestas escritas a preguntas del video | Semana 4 | — | pendiente: después de publicar el video |
+| Respuestas escritas a preguntas del video | Semana 4 | — | en curso: video publicado el 29/11 (https://youtu.be/uJ73SWN7_0c); plazo de 3 días, hasta el 02/12 |
 
 Mi trabajo técnico se concentró en **dos sesiones largas (10/11 y 26/11)**. Entre ellas estuve bloqueada: no tenía gem5 compilado.
 
@@ -74,7 +74,7 @@ Sin sesiones de trabajo técnico: dependía de un gem5 compilado. El entorno del
 
 - **E1 con Minor:** lo corrió I1, porque yo no tenía gem5 en la semana 1.
 - **Python propio:** usé los scripts de análisis del grupo y los que hice con IA; no escribí uno sola.
-- **Respuestas a las preguntas del video:** pendientes hasta que se publique.
+- **Respuestas a las preguntas del video:** el video se publicó el 29/11 (https://youtu.be/uJ73SWN7_0c). Las preguntas se responden por escrito hasta el 02/12.
 
 ## Resumen de estrategias
 

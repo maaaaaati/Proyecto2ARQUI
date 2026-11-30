@@ -14,6 +14,8 @@ Las matrices utilizan elementos de precisión simple (`float`, 32 bits).
 
 El proyecto estudia el impacto de diferentes características microarquitectónicas sobre el rendimiento, incluyendo modelos de CPU, paralelismo a nivel de instrucciones, vectorización, procesamiento multinúcleo, coherencia de caché y eficiencia computacional.
 
+**Video de conclusiones:** https://youtu.be/uJ73SWN7_0c · **Informe:** [`Informe/informe.pdf`](Informe/informe.pdf)
+
 ---
 
 ## 1. Entorno de desarrollo
@@ -114,9 +116,11 @@ Proyecto2ARQUI/
 │
 ├── Informe/               informe.tex, informe.pdf, fig/, referencias.bib
 ├── report/
-│   ├── evidencias/            capturas de pantalla
-│   └── aprendizaje_continuo/  AC1–AC4 de cada integrante
+│   ├── evidencias/            capturas de pantalla y revisiones cruzadas (E2–E5)
+│   ├── aprendizaje_continuo/  AC1–AC4 de cada integrante
+│   └── coevaluacion/          coevaluación final de cada integrante
 ├── minutas/               una minuta por reunión
+├── Reparticion_proyecto_gem5.pdf  repartición del trabajo entre los 4 integrantes
 └── tablero.md             tareas por semana e integrante
 ```
 
@@ -626,7 +630,7 @@ Todo resultado obtenido con apoyo de herramientas de inteligencia artificial gen
 | E5 | Integrante 4 | completo (18 corridas, Ruby MESI/MOESI) | merge de `wilbert/coherencia` |
 | E6 | todos | 12 configuraciones (10 `classic` + 2 Ruby MESI/MOESI) + sensibilidad N = 256 | PR #1, #3, #4, #6 y `wilbert/coherencia` |
 
-Las 2 configuraciones de E6 de Integrante 1 (rama `integracion-final-marvin`) están en `results/e6_marvin/` y se regeneran con:
+Las 2 configuraciones de E6 de Integrante 1 (integradas desde la rama `integracion-final-marvin`) están en `results/e6_marvin/` y se regeneran con:
 
 ```bash
 OUT=results/e6_marvin CONFIGS="2:4:512 2:8:512" bash scripts/run_e6.sh

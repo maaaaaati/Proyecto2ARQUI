@@ -1,10 +1,9 @@
 # Minuta · Semana 1 · 2026-11-05 · Repartición del trabajo
 
-> Minuta reconstruida después de la reunión, a partir del documento de repartición y del historial del repositorio. Los campos marcados con **[COMPLETAR]** los debe confirmar el grupo.
 
-**Convoca (★):** Integrante 3 (Matías Camacho) · **Duración:** [COMPLETAR] · **Medio:** [COMPLETAR]
+**Convoca (★):** Integrante 3 (Matías Camacho) · **Duración:** -- · **Medio:** WhatsApp
 
-**Asistentes:** [COMPLETAR: confirmar que asistieron los 4]
+**Asistentes:** Todos respondieron
 
 ## 1. Temas tratados
 
@@ -18,7 +17,6 @@
 | Integrante 3 | Matías Camacho | E4 · Multiprocesador | Aprendizaje continuo |
 | Integrante 4 | Wilbert Román | E5 · Coherencia | Conclusiones |
 
-[COMPLETAR: verificar los nombres de I1, I2 e I4. Se dedujeron de los commits y de la bitácora de Marvin.]
 
 ## 2. Acuerdos
 
@@ -30,10 +28,4 @@
 
 ## 3. Tareas de la semana 1
 
-| Tarea | Responsable | Resultado (verificado en git) |
-|---|---|---|
-| Repositorio, tablero, scripts y parser · E1 TimingSimple | I3 | ✅ 21/11 (`aa6ac2e`, `5776be1`, `2cfba8d`) |
-| Docker + gem5 (MESI y MOESI), toolchain, hola mundo · E1 O3 | I1 | ✅ (`44cd67f`) |
-| `gemm_scalar.c`, `gemm_sve.c`, validación · E1 Minor | I2 | ✅ 10/11 (`0eaf769`, `806a49f`, `72cf090`) |
-| `false_sharing.c` · CSV y gráfico de E1 | I4 | CSV y gráfico ✅ · `false_sharing.c` ⏳ |
-| Plan AC1 y ficha AC2 | todos | [COMPLETAR] |
+Se asignaron de tal manera que Marvin se encargara de E2, Victoria de E3, Matías de E4 y Wilbert de E5. Otras tareas se explican en el documento guía Repartición_proyecto_gem5.pdf (no es de carácter totalmente regulatorio, sino sugestivo, para dar flexibilidad).

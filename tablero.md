@@ -39,7 +39,7 @@ Tareas de la repartición del trabajo, con su responsable y estado. El estado se
 | E6: 2 configuraciones de muchos núcleos simples | I3 | ✅ | `c8_w2_vl128`, `c16_w2_vl128` |
 | Coordinar E6: tabla final y sensibilidad | I2 | ✅ | `results/e6/e6.csv`, `results/e6_n256/` |
 | E6: 2 configuraciones con VL largo | I2 | ✅ | `8cd65c0`, `cc68388`, `e7ca3ef` |
-| E6: 2 configuraciones de núcleos anchos | I1 | ⏳ | `results/e6_marvin/` (`c2_w4_vl512`, `c2_w8_vl512`), solo en la rama `integracion-final-marvin`, sin integrar |
+| E6: 2 configuraciones de núcleos anchos | I1 | ✅ | `results/e6_marvin/` (`c2_w4_vl512`, `c2_w8_vl512`) |
 | E5: protocolo × relleno × núcleos | I4 | ✅ | `results/e5/` (18 corridas), `52e0f76` |
 | E6: 2 configuraciones de protocolo | I4 | ✅ | `c8_w2_vl128_mesi`, `c8_w2_vl128_moesi` |
 | Explicación oral de la revisión cruzada (5 min) | todos | ❓ | sin minuta |
@@ -51,7 +51,7 @@ Tareas de la repartición del trabajo, con su responsable y estado. El estado se
 | Informe: Introducción, Metodología y Configuración | I1 | ✅ | `informe.tex` §1–2 |
 | Guion del video | I1 | ❓ | |
 | Informe: sección E6 y sensibilidad | I2 | ✅ | `448c5ee` |
-| Respuestas escritas a preguntas del video (3 días) | I2 | ⏳ | después de publicar el video |
+| Respuestas escritas a preguntas del video (3 días) | I2 | ⏳ | video publicado el 29/11; plazo hasta el 02/12 |
 | Informe: sección E4 | I3 | ✅ | `informe.tex` §E4 |
 | README de reproducción | I3 | ✅ | en `main` (`247a02a`); actualizado con E5 el 29/11 |
 | Video: subtítulos, subida no listada, prueba del enlace | I3 | ✅ | https://youtu.be/uJ73SWN7_0c |
@@ -59,17 +59,17 @@ Tareas de la repartición del trabajo, con su responsable y estado. El estado se
 | Informe: formato IEEE (≤ 8 págs.) | I4 | ✅ | 8 páginas (`6a4b63a`) |
 | Enlace del video en el informe | todos | ✅ | `informe.tex` §Conclusiones |
 | Video: grabación y edición | I4 | ✅ | https://youtu.be/uJ73SWN7_0c |
-| Reflexión AC4 y bitácora AC3 | todos | ✅/⏳ | subidas por los 4; a las de I3 les faltan partes **[COMPLETAR]** |
-| Coevaluación | todos | ⏳ | solo la de I1 (rama `integracion-final-marvin`) |
+| Reflexión AC4 y bitácora AC3 | todos | ✅ | `report/aprendizaje_continuo/` (los 4) |
+| Coevaluación | todos | ✅ | `report/coevaluacion/` (los 4) |
 
 ## Revisiones cruzadas
 
 | Revisor | Revisa | Estado |
 |---|---|---|
-| I1 | E3 | ✅ en la rama `integracion-final-marvin` (`revision_cruzada_E3_Marvin_Zelaya.md`), sin integrar |
-| I2 | E4 | ❓ |
-| I3 | E5 | ⏳ borrador en `report/evidencias/revision_cruzada_E5_Matias_Camacho.md` |
-| I4 | E2 | ❓ |
+| I1 | E3 | ✅ `report/evidencias/revision_cruzada_E3_Marvin_Zelaya.md` |
+| I2 | E4 | ✅ `report/evidencias/revision_cruzada_E4_Victoria_Cerdas.md` |
+| I3 | E5 | ✅ `report/evidencias/revision_cruzada_E5_Matias_Camacho.md` |
+| I4 | E2 | ✅ `report/evidencias/revision_cruzada_E2_Wilbert_Roman.md` |
 
 ## Cómo pasarlo a GitHub Projects
 
